@@ -74,6 +74,7 @@ function segarTL(){
         const up = () => { p.removeEventListener('pointermove', mv); p.removeEventListener('pointerup', up); if (gerak){ K.keys.sort((a, b) => a.t - b.t); sinkron(); buka(); } else buka(); };
         p.addEventListener('pointermove', mv); p.addEventListener('pointerup', up); });
       p.addEventListener('dblclick', () => lompat(kk.t + .02)); rv.append(p); }); });
+  if (modeSederhana()) c.querySelectorAll('.row').forEach(r => { const l = (r.firstChild.textContent || ''); if (['Waktu', 'Adegan', 'Kamera', 'Dialog', 'Kartu'].includes(l) || l.startsWith('Aksi') || r.querySelector('.blk,.pt')) return; r.remove(); });
   // kepala putar
   c.append(el('div', {id:'ph'})); perbaruiPH();
 }
@@ -85,8 +86,8 @@ function barTL(){
     el('button', {class:'btn sm', title:'Pecah kamera di posisi playhead', onclick:pecahKamera}, '✂ Pecah kamera'),
     el('button', {class:'btn sm', onclick:tambahDialog}, '＋ Dialog'), el('button', {class:'btn sm', onclick:tambahKartu}, '＋ Kartu'),
     el('button', {class:'btn sm', onclick:() => $('#fSuara').click()}, '＋ Musik / suara…'),
-    el('button', {class:'btn sm', title:'Sisipkan 1 detik di playhead (semua unsur setelahnya bergeser)', onclick:() => geserWaktu(Math.max(0, ED.t), 1)}, '＋1 dtk'),
-    el('button', {class:'btn sm', title:'Hapus 1 detik setelah playhead', onclick:() => geserWaktu(Math.max(0, ED.t) + 1, -1)}, '−1 dtk'),
+    el('button', {class:'btn sm lanjut', title:'Sisipkan 1 detik di playhead (semua unsur setelahnya bergeser)', onclick:() => geserWaktu(Math.max(0, ED.t), 1)}, '＋1 dtk'),
+    el('button', {class:'btn sm lanjut', title:'Hapus 1 detik setelah playhead', onclick:() => geserWaktu(Math.max(0, ED.t) + 1, -1)}, '−1 dtk'),
     el('button', {class:'btn sm', onclick:hapusTerpilih}, '🗑 Hapus terpilih'),
     el('span', {class:'sp', style:'flex:1'}),
     el('label', {class:'note', style:'margin:0;display:flex;gap:5px;align-items:center'}, 'Baris aksi:', el('select', {onchange:e => { ED.tokoh = e.target.value; ED.pilihEv = null; segar(); }}, ...tokohOpsi(ED.tokoh))));

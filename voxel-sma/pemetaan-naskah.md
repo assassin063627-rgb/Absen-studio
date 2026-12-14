@@ -616,3 +616,8 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Lompat ke kamera/dialog/adegan/aksi tokoh/kunci efek sebelum dan sesudahnya.
 - Kualitas pratinjau: ketajaman (pixel ratio), ukuran bayangan, batas fps, fps terukur. Dipulihkan setelah rekam (`pulihRender`).
 - Pemandu layar (pratinjau saja): area aman aksi dan judul, sepertiga, titik tengah, diagonal, kode waktu dan bingkai, nama kamera, penanda rentang.
+
+### 23ac. Proyek baru, episode berikutnya, tata letak, mode sederhana
+- `ed_f3.js` (+ `ed_a9j.js` untuk konstanta awal). Tombol **＋ Baru** (bilah atas, menu ⋯ di HP, dan bagian "Proyek dan episode" di tab Proyek): Proyek kosong atau Episode berikutnya (nomor, judul, lokasi awal, durasi, kartu judul). Pengaturan dibawa; dialog, kamera, aksi, suara dikosongkan; posisi awal tokoh dihitung dari keadaan di awal lokasi terpilih. Proyek lama disimpan sebagai versi, dapat diunduh, dan dapat diurungkan.
+- **Ukuran pratinjau** (tombol ⛶ atau F): Normal, Lebar (panel disembunyikan, timeline kecil), Penuh. Garis pemisah dapat diseret untuk lebar panel dan tinggi timeline; tersimpan.
+- **Mode Sederhana/Lengkap**: Sederhana menampilkan 9 tab utama (sisanya di "Lainnya"), melipat bagian panel selain yang pertama, dan menyembunyikan baris timeline kosong. Semua alat tetap ada. Setiap bagian panel dapat dilipat.

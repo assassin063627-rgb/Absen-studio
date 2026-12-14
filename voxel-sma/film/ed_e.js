@@ -87,7 +87,7 @@ function pasangBar(){
 
 (async () => {
   try {
-    muatAwal(); sinkron(); pasangBar(); pasangHp(); siapkanViewport(); pasangSeekTL(); segar(); tick(); terapkanPref(); terapkanTampilan(); plugAwal(); sambutan(); try { if (localStorage.getItem('studio-absen/kunci') === '1') kunciProyek(true); } catch (x){}
+    muatAwal(); sinkron(); pasangBar(); pasangHp(); pasangLayout(); siapkanViewport(); pasangSeekTL(); segar(); tick(); terapkanPref(); terapkanTampilan(); plugAwal(); sambutan(); try { if (localStorage.getItem('studio-absen/kunci') === '1') kunciProyek(true); } catch (x){}
     await muatUnggahan(); await muatBawaan();
     window.__studio = {ED, people, IDX, PUSTAKA, get FILM(){ return FILM; }, ac, tambahSuara, camera, get P(){ return P; }, setProyek, infoHD, bingkaiHD, audioHD, hdSelesai,  lompat, putar, jeda, segar, pilih, ubah, sinkron, setTampil, toast};
     window.__studioSiap = true;

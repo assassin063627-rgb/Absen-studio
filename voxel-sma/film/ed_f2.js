@@ -32,6 +32,7 @@ function pvKunci(e){ if (e.ctrlKey || e.metaKey || e.altKey) return false; const
   if (k === ',' || k === '.'){ e.preventDefault(); jeda(); lompat(ED.t + (k === ',' ? -1 : 1)/S.fb); return true; }
   if (k === 'PageUp' || k === 'PageDown'){ e.preventDefault(); pvLompat('kamera', k === 'PageDown' ? 1 : -1); return true; }
   if (k === '[' || k === ']'){ e.preventDefault(); const L = PV.loop; if (k === '[') L.a = r3(Math.max(0, ED.t)); else L.b = r3(Math.max(0, ED.t)); if (L.b > L.a + .1) L.on = true; toast('Titik ' + (k === '[' ? 'A ' : 'B ') + fmt(k === '[' ? L.a : L.b) + (L.on ? ' · ulang rentang aktif' : '')); ED.kotor = true; if (ED.tab === 'pratinjau') segarPanel(); return true; }
+  if (k === 'f' || k === 'F'){ e.preventDefault(); ganti3Lay(); return true; }
   if (k === '\\'){ e.preventDefault(); const L = PV.loop; if (!(L.b > L.a + .1)) { toast('Atur titik A dan B dulu (tombol [ dan ]).'); return true; } L.on = !L.on; toast('Ulang rentang ' + (L.on ? 'aktif' : 'mati')); ED.kotor = true; if (ED.tab === 'pratinjau') segarPanel(); return true; }
   return false; }
 // ---- pemandu di layar (hanya pratinjau) ----

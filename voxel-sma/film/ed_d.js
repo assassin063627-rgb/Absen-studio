@@ -138,6 +138,7 @@ function panelSuara(p){
 
 // ---------- PROYEK ----------
 function panelProyek(p){
+  panelBaruProyek(p);
   p.append(el('h3', {}, 'Umum'), FD('Judul', el('input', {value:P.judul || '', onchange:e => ubah(() => { P.judul = e.target.value; })})),
     FD('Watermark', el('input', {value:P.watermark || '', placeholder:'kosong = tanpa watermark', onchange:e => ubah(() => { P.watermark = e.target.value; })})),
     FD('Teks kredit awal', el('input', {value:P.kredit.teks || '', onchange:e => ubah(() => { P.kredit.teks = e.target.value; })})), FD('Lama kredit (dtk)', numIn(P.kredit.dur, x => ubah(() => { P.kredit.dur = Math.max(.5, x ?? 3); }), {step:.5})),
@@ -154,7 +155,7 @@ function segarPanel(){
   let tabs = [['kamera', 'Kamera'], ['dialog', 'Dialog'], ['tokoh', 'Tokoh'], ['gerak', 'Gerak'], ['wajah', 'Wajah'], ['kurva', 'Kurva'], ['pratinjau', 'Pratinjau'], ['suara', 'Suara'], ['cahaya', 'Cahaya'], ['cuaca', 'Cuaca'], ['lensa', 'Lensa'], ['ramai', 'Ramai'], ['benda', 'Benda'], ['teks', 'Teks'], ['ekspor', 'Ekspor'], ['hd', 'Render HD'], ['proyek', 'Proyek'], ['uji', 'Uji'], ['kolab', 'Kolaborasi'], ['plugin', 'Plugin'], ['aplikasi', 'Aplikasi'], ...PLUG.tabs.map(t => ['p:' + t.id, t.judul]), ['ui', 'Tampilan']];
   tabs = tabsHp(tabs);
   const tb = $('#tabs'); tb.setAttribute('role', 'tablist'); tb.replaceChildren(...tabs.map(([k, l]) => el('button', {role:'tab', 'aria-selected':String(ED.tab === k), class:ED.tab === k ? 'on' : '', onclick:() => { if (k === '_lain'){ ED.semuaTab = !ED.semuaTab; segar(); return; } ED.tab = k; segar(); }}, l)));
-  const p = $('#panel'), st = p.scrollTop; p.replaceChildren(); { const q = tombolPanduanTab(ED.tab); if (q) p.append(q); } (({kamera:panelKamera, dialog:panelDialog, tokoh:panelTokoh, gerak:panelGerak, wajah:panelWajah, kurva:panelKurva, pratinjau:panelPratinjau, hd:panelRenderHD, suara:panelSuara, proyek:panelProyek, cahaya:panelCahaya, cuaca:panelCuaca, lensa:panelLensa, ramai:panelRamai, benda:panelBenda, teks:panelTeks, ui:panelTampilan, kolab:panelKolab, plugin:panelPlugin, uji:panelUji, ekspor:panelEkspor2, aplikasi:panelAplikasi})[ED.tab] || panelPluginTab)(p); p.scrollTop = st;
+  const p = $('#panel'), st = p.scrollTop; p.replaceChildren(); { const q = tombolPanduanTab(ED.tab); if (q) p.append(q); } (({kamera:panelKamera, dialog:panelDialog, tokoh:panelTokoh, gerak:panelGerak, wajah:panelWajah, kurva:panelKurva, pratinjau:panelPratinjau, hd:panelRenderHD, suara:panelSuara, proyek:panelProyek, cahaya:panelCahaya, cuaca:panelCuaca, lensa:panelLensa, ramai:panelRamai, benda:panelBenda, teks:panelTeks, ui:panelTampilan, kolab:panelKolab, plugin:panelPlugin, uji:panelUji, ekspor:panelEkspor2, aplikasi:panelAplikasi})[ED.tab] || panelPluginTab)(p); rapikanPanel(p); p.scrollTop = st;
 }
 
 // ---------- tangan & kaki manual ----------

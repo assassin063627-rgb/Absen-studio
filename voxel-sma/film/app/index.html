@@ -216,6 +216,29 @@ html,body{overscroll-behavior:none}
 #ed.hp #bRekam:not(.on){font-size:0}#ed.hp #bRekam:not(.on)::after{content:'Ekspor';font-size:14px}
 #ed.hpl{grid-template-rows:auto minmax(0,1fr) clamp(120px,44vh,190px)}
 #ed.hp .bar{gap:3px}#ed.hp .bar .btn{padding:4px 8px}#ed.hp #bPutar{padding:4px 10px}#ed.hp .wkt{font-size:10px;letter-spacing:-.02em}
+/* ---- tata letak pratinjau, mode sederhana, panel ringkas ---- */
+#ed #bLay.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#ed.hp #bBaru,#ed.hp #bMode{display:none}
+#ed.sd .lanjut{display:none}
+#ed.lay-lebar .insp,#ed.lay-penuh .insp,#ed.lay-penuh .tl{display:none}
+#ed.lay-lebar .bar,#ed.lay-penuh .bar{grid-column:1/-1}
+#ed.lay-lebar .vp,#ed.lay-penuh .vp,#ed.lay-lebar .tl{grid-column:1}
+#ed.hp:not(.hpl).lay-lebar .vp{max-height:60vh}#ed.hp:not(.hpl).lay-lebar .tl{height:100px}
+#ed.hp:not(.hpl).lay-penuh .vp{max-height:70vh}
+.spl{position:absolute;z-index:30;touch-action:none}
+.spl.v{width:16px;cursor:col-resize}.spl.h{height:16px;cursor:row-resize}
+.spl::after{content:'';position:absolute;background:var(--ac);opacity:.28;border-radius:3px;transition:opacity .15s}
+.spl.v::after{left:6px;top:calc(50% - 22px);width:4px;height:44px}.spl.h::after{top:6px;left:calc(50% - 22px);height:4px;width:44px}
+.spl:hover::after,.spl.on::after{opacity:.9}
+#ed.hp .spl.v{width:26px}#ed.hp .spl.h{height:26px}#ed.hp .spl.v::after{left:11px}#ed.hp .spl.h::after{top:11px}
+details.sek{border-top:1px solid var(--ln);padding:0}
+details.sek>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
+details.sek>summary::-webkit-details-marker{display:none}
+details.sek>summary::before{content:'▸';font-size:11px;color:var(--mut);transition:transform .15s;display:inline-block}
+details.sek[open]>summary::before{transform:rotate(90deg)}
+details.sek>summary h3{margin:10px 0 8px!important;flex:1}
+.sekbtn{display:flex;gap:6px;margin:6px 0 2px}
+#ed.hp details.sek>summary h3{font-size:13px;margin:12px 0 10px!important}
 </style></head>
 <body><div id="ed">
  <div class="bar">
@@ -8928,11 +8951,14 @@ function terapkanTampilan(){
   ed.style.zoom = T.skala === 100 ? '' : T.skala/100; ed.style.fontFamily = HURUF_UI[T.huruf] || HURUF_UI.standar;
   ed.style.setProperty('--ac', T.aksen); ed.style.setProperty('--tlh', T.tinggiTL + 'px'); ed.style.gridTemplateColumns = 'minmax(0,1fr) ' + T.lebarPanel + 'px';
   const kl = {hk:T.kontras, diam:!T.gerak, fokus:T.fokus, sentuh:T.sentuh, pola:T.pola, renggang:T.jarak, rapat:T.padat === 'rapat', lega:T.padat === 'lega'}; for (const k in kl) ed.classList.toggle(k, !!kl[k]);
-  ED.toastDtk = T.toastDtk; ED.kotor = true; if (typeof terapkanHp === 'function') terapkanHp(); setTimeout(() => { try { resize(); } catch (e){} }, 50);
+  ED.toastDtk = T.toastDtk; ED.kotor = true; if (typeof terapkanHp === 'function') terapkanHp(); if (typeof terapkanLayout === 'function') terapkanLayout(); setTimeout(() => { try { resize(); } catch (e){} }, 50);
 }
 function panelTampilan(p){
   const T = tampil(), pil = (opts, v, k, num) => pilihIn(opts, v, x => { setTampil(k, num ? +x : x); segar(); }), cek = (v, k) => cekIn(v, x => { setTampil(k, x); segar(); });
   p.append(el('h3', {}, 'Tampilan'), el('p', {class:'note'}, 'Pengaturan ini hanya mengubah antarmuka editor, bukan isi film. Tersimpan di browser ini.'),
+    FD('Mode antarmuka', pilihIn([['sederhana', 'Sederhana (alat utama)'], ['lengkap', 'Lengkap (semua alat)']], pref().mode || 'sederhana', x => { setPref('mode', x); ED.semuaTab = false; terapkanLayout(); segar(); })),
+    FD('Ukuran pratinjau', pilihIn([['normal', 'Normal'], ['lebar', 'Lebar (panel tersembunyi)'], ['penuh', 'Penuh (hanya film)']], layPref().m, x => { setLay({m:x}); segarPanel(); })),
+    el('div', {class:'row2'}, el('button', {class:'btn', onclick:() => { setPref('lay', {}); terapkanLayout(); setTampil('lebarPanel', 390); setTampil('tinggiTL', 270); segar(); toast('Ukuran tata letak dikembalikan.'); }}, 'Reset ukuran panel dan timeline'), el('button', {class:'btn', onclick:() => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (e){ toast('Layar penuh tidak tersedia.'); } }}, 'Layar penuh perangkat')),
     FD('Tata letak', pilihIn([['otomatis', 'Otomatis (ponsel bila layar sempit)'], ['ponsel', 'Ponsel'], ['komputer', 'Komputer']], pref().tataletak || 'otomatis', x => { setPref('tataletak', x); terapkanHp(); segar(); })),
     FD('Tema', pil([['otomatis', 'Ikuti sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']], T.tema, 'tema')),
     FD('Ukuran antarmuka', pil([[85, '85% (kecil)'], [100, '100% (normal)'], [115, '115%'], [130, '130% (besar)'], [150, '150% (sangat besar)']], T.skala, 'skala', true)),
@@ -9289,8 +9315,8 @@ function pasangHp(){
   terapkanHp();
 }
 function menuHp(){ const d = $('#dlg'), a = (l, fn) => el('button', {class:'btn', style:'width:100%;text-align:left;margin:4px 0;min-height:44px', onclick:() => { d.close(); fn(); }}, l);
-  d.replaceChildren(el('h2', {}, 'Menu'), a('💾 Simpan proyek (berkas)', () => simpanProyek(false)), a('📂 Buka proyek', () => pilihBerkas('ganti')), a('📤 Ekspor video dan bahan', () => { ED.tab = 'ekspor'; segar(); }), a('🎨 Tampilan dan tata letak', () => { ED.tab = 'ui'; ED.semuaTab = true; segar(); }), a('📲 Jadikan aplikasi', () => { ED.tab = 'aplikasi'; ED.semuaTab = true; segar(); }), a('🧪 Uji proyek', () => { ED.tab = 'uji'; ED.semuaTab = true; segar(); }), a('❓ Panduan', () => panduan()), el('button', {class:'btn', style:'margin-top:8px', onclick:() => d.close()}, 'Tutup')); d.showModal(); }
-function tabsHp(tabs){ if (!ED.hp) return tabs; if (!ED.semuaTab){ const M = ['kamera', 'dialog', 'tokoh', 'teks', 'ekspor']; tabs = tabs.filter(([k]) => M.includes(k) || k === ED.tab); } return tabs.concat([['_lain', ED.semuaTab ? 'Ringkas ▴' : 'Lainnya ▾']]); }
+  d.replaceChildren(el('h2', {}, 'Menu'), a('💾 Simpan proyek (berkas)', () => simpanProyek(false)), a('📂 Buka proyek', () => pilihBerkas('ganti')), a('＋ Proyek baru / Episode berikutnya', () => dialogBaru()), a('⛶ Ukuran pratinjau (' + LAY_NAMA[layPref().m] + ')', () => ganti3Lay()), a('🎚 Mode: ' + (modeSederhana() ? 'Sederhana → Lengkap' : 'Lengkap → Sederhana'), () => gantiMode()), a('📤 Ekspor video dan bahan', () => { ED.tab = 'ekspor'; segar(); }), a('🎨 Tampilan dan tata letak', () => { ED.tab = 'ui'; ED.semuaTab = true; segar(); }), a('📲 Jadikan aplikasi', () => { ED.tab = 'aplikasi'; ED.semuaTab = true; segar(); }), a('🧪 Uji proyek', () => { ED.tab = 'uji'; ED.semuaTab = true; segar(); }), a('❓ Panduan', () => panduan()), el('button', {class:'btn', style:'margin-top:8px', onclick:() => d.close()}, 'Tutup')); d.showModal(); }
+function tabsHp(tabs){ const sd = modeSederhana(); if (!ED.hp && !sd) return tabs; if (!ED.semuaTab){ const M = sd ? ['kamera', 'dialog', 'tokoh', 'gerak', 'wajah', 'suara', 'teks', 'proyek', 'ekspor'] : ['kamera', 'dialog', 'tokoh', 'teks', 'ekspor']; tabs = tabs.filter(([k]) => M.includes(k) || k === ED.tab); } return tabs.concat([['_lain', ED.semuaTab ? 'Ringkas ▴' : 'Lainnya ▾']]); }
 // ---------- subtitle & naskah ----------
 function srtWaktu(t, vtt){ t = Math.max(0, t); const j = Math.floor(t/3600), m = Math.floor(t%3600/60), s = Math.floor(t%60), ms = Math.round((t - Math.floor(t))*1000), p = (n, k) => String(n).padStart(k, '0'); return p(j, 2) + ':' + p(m, 2) + ':' + p(s, 2) + (vtt ? '.' : ',') + p(Math.min(999, ms), 3); }
 function bangunSub(vtt){ const E = ek(), off = (E.kredit && !(E.dari > 0)) ? P.kredit.dur : -(E.dari || 0), ls = FILM.LINES.slice().sort((a, b) => a.t0 - b.t0).filter(l => l.t1 > (E.dari || 0) && (!E.sampai || l.t0 < E.sampai));
@@ -9999,6 +10025,9 @@ const PV_KUNCI = 'studio-absen/pv';
 const PV_DEF = {skala:'auto', bayangan:1024, fps:0, vol:1, bisu:false, langkah:.5, fb:30, akhir:'berhenti', lewatiKredit:false, preroll:0, pandu:{aksi:false, judul:false, sepertiga:false, tengah:false, diagonal:false, waktu:false, kamera:false}};
 const PV = {s:null, loop:{on:false, a:0, b:0, ulang:true}, _g:null, _t:0, _n:0, _fps:0, _w:performance.now()};
 
+// tata letak: nilai awal (dimuat sebelum ed_e yang memulai editor)
+const LAY_NAMA = {normal:'Normal', lebar:'Lebar', penuh:'Penuh'};
+
 // ======================= STUDIO ABSEN: tampilan 3D, pemutaran, rekam =======================
 const VP = {box:null, ov:null, ctx:null};
 const GIZ = new THREE.Group();
@@ -10312,6 +10341,7 @@ function segarTL(){
         const up = () => { p.removeEventListener('pointermove', mv); p.removeEventListener('pointerup', up); if (gerak){ K.keys.sort((a, b) => a.t - b.t); sinkron(); buka(); } else buka(); };
         p.addEventListener('pointermove', mv); p.addEventListener('pointerup', up); });
       p.addEventListener('dblclick', () => lompat(kk.t + .02)); rv.append(p); }); });
+  if (modeSederhana()) c.querySelectorAll('.row').forEach(r => { const l = (r.firstChild.textContent || ''); if (['Waktu', 'Adegan', 'Kamera', 'Dialog', 'Kartu'].includes(l) || l.startsWith('Aksi') || r.querySelector('.blk,.pt')) return; r.remove(); });
   // kepala putar
   c.append(el('div', {id:'ph'})); perbaruiPH();
 }
@@ -10323,8 +10353,8 @@ function barTL(){
     el('button', {class:'btn sm', title:'Pecah kamera di posisi playhead', onclick:pecahKamera}, '✂ Pecah kamera'),
     el('button', {class:'btn sm', onclick:tambahDialog}, '＋ Dialog'), el('button', {class:'btn sm', onclick:tambahKartu}, '＋ Kartu'),
     el('button', {class:'btn sm', onclick:() => $('#fSuara').click()}, '＋ Musik / suara…'),
-    el('button', {class:'btn sm', title:'Sisipkan 1 detik di playhead (semua unsur setelahnya bergeser)', onclick:() => geserWaktu(Math.max(0, ED.t), 1)}, '＋1 dtk'),
-    el('button', {class:'btn sm', title:'Hapus 1 detik setelah playhead', onclick:() => geserWaktu(Math.max(0, ED.t) + 1, -1)}, '−1 dtk'),
+    el('button', {class:'btn sm lanjut', title:'Sisipkan 1 detik di playhead (semua unsur setelahnya bergeser)', onclick:() => geserWaktu(Math.max(0, ED.t), 1)}, '＋1 dtk'),
+    el('button', {class:'btn sm lanjut', title:'Hapus 1 detik setelah playhead', onclick:() => geserWaktu(Math.max(0, ED.t) + 1, -1)}, '−1 dtk'),
     el('button', {class:'btn sm', onclick:hapusTerpilih}, '🗑 Hapus terpilih'),
     el('span', {class:'sp', style:'flex:1'}),
     el('label', {class:'note', style:'margin:0;display:flex;gap:5px;align-items:center'}, 'Baris aksi:', el('select', {onchange:e => { ED.tokoh = e.target.value; ED.pilihEv = null; segar(); }}, ...tokohOpsi(ED.tokoh))));
@@ -10485,6 +10515,7 @@ function panelSuara(p){
 
 // ---------- PROYEK ----------
 function panelProyek(p){
+  panelBaruProyek(p);
   p.append(el('h3', {}, 'Umum'), FD('Judul', el('input', {value:P.judul || '', onchange:e => ubah(() => { P.judul = e.target.value; })})),
     FD('Watermark', el('input', {value:P.watermark || '', placeholder:'kosong = tanpa watermark', onchange:e => ubah(() => { P.watermark = e.target.value; })})),
     FD('Teks kredit awal', el('input', {value:P.kredit.teks || '', onchange:e => ubah(() => { P.kredit.teks = e.target.value; })})), FD('Lama kredit (dtk)', numIn(P.kredit.dur, x => ubah(() => { P.kredit.dur = Math.max(.5, x ?? 3); }), {step:.5})),
@@ -10501,7 +10532,7 @@ function segarPanel(){
   let tabs = [['kamera', 'Kamera'], ['dialog', 'Dialog'], ['tokoh', 'Tokoh'], ['gerak', 'Gerak'], ['wajah', 'Wajah'], ['kurva', 'Kurva'], ['pratinjau', 'Pratinjau'], ['suara', 'Suara'], ['cahaya', 'Cahaya'], ['cuaca', 'Cuaca'], ['lensa', 'Lensa'], ['ramai', 'Ramai'], ['benda', 'Benda'], ['teks', 'Teks'], ['ekspor', 'Ekspor'], ['hd', 'Render HD'], ['proyek', 'Proyek'], ['uji', 'Uji'], ['kolab', 'Kolaborasi'], ['plugin', 'Plugin'], ['aplikasi', 'Aplikasi'], ...PLUG.tabs.map(t => ['p:' + t.id, t.judul]), ['ui', 'Tampilan']];
   tabs = tabsHp(tabs);
   const tb = $('#tabs'); tb.setAttribute('role', 'tablist'); tb.replaceChildren(...tabs.map(([k, l]) => el('button', {role:'tab', 'aria-selected':String(ED.tab === k), class:ED.tab === k ? 'on' : '', onclick:() => { if (k === '_lain'){ ED.semuaTab = !ED.semuaTab; segar(); return; } ED.tab = k; segar(); }}, l)));
-  const p = $('#panel'), st = p.scrollTop; p.replaceChildren(); { const q = tombolPanduanTab(ED.tab); if (q) p.append(q); } (({kamera:panelKamera, dialog:panelDialog, tokoh:panelTokoh, gerak:panelGerak, wajah:panelWajah, kurva:panelKurva, pratinjau:panelPratinjau, hd:panelRenderHD, suara:panelSuara, proyek:panelProyek, cahaya:panelCahaya, cuaca:panelCuaca, lensa:panelLensa, ramai:panelRamai, benda:panelBenda, teks:panelTeks, ui:panelTampilan, kolab:panelKolab, plugin:panelPlugin, uji:panelUji, ekspor:panelEkspor2, aplikasi:panelAplikasi})[ED.tab] || panelPluginTab)(p); p.scrollTop = st;
+  const p = $('#panel'), st = p.scrollTop; p.replaceChildren(); { const q = tombolPanduanTab(ED.tab); if (q) p.append(q); } (({kamera:panelKamera, dialog:panelDialog, tokoh:panelTokoh, gerak:panelGerak, wajah:panelWajah, kurva:panelKurva, pratinjau:panelPratinjau, hd:panelRenderHD, suara:panelSuara, proyek:panelProyek, cahaya:panelCahaya, cuaca:panelCuaca, lensa:panelLensa, ramai:panelRamai, benda:panelBenda, teks:panelTeks, ui:panelTampilan, kolab:panelKolab, plugin:panelPlugin, uji:panelUji, ekspor:panelEkspor2, aplikasi:panelAplikasi})[ED.tab] || panelPluginTab)(p); rapikanPanel(p); p.scrollTop = st;
 }
 
 // ---------- tangan & kaki manual ----------
@@ -10896,7 +10927,7 @@ function pasangBar(){
 
 (async () => {
   try {
-    muatAwal(); sinkron(); pasangBar(); pasangHp(); siapkanViewport(); pasangSeekTL(); segar(); tick(); terapkanPref(); terapkanTampilan(); plugAwal(); sambutan(); try { if (localStorage.getItem('studio-absen/kunci') === '1') kunciProyek(true); } catch (x){}
+    muatAwal(); sinkron(); pasangBar(); pasangHp(); pasangLayout(); siapkanViewport(); pasangSeekTL(); segar(); tick(); terapkanPref(); terapkanTampilan(); plugAwal(); sambutan(); try { if (localStorage.getItem('studio-absen/kunci') === '1') kunciProyek(true); } catch (x){}
     await muatUnggahan(); await muatBawaan();
     window.__studio = {ED, people, IDX, PUSTAKA, get FILM(){ return FILM; }, ac, tambahSuara, camera, get P(){ return P; }, setProyek, infoHD, bingkaiHD, audioHD, hdSelesai,  lompat, putar, jeda, segar, pilih, ubah, sinkron, setTampil, toast};
     window.__studioSiap = true;
@@ -11039,6 +11070,7 @@ function pvKunci(e){ if (e.ctrlKey || e.metaKey || e.altKey) return false; const
   if (k === ',' || k === '.'){ e.preventDefault(); jeda(); lompat(ED.t + (k === ',' ? -1 : 1)/S.fb); return true; }
   if (k === 'PageUp' || k === 'PageDown'){ e.preventDefault(); pvLompat('kamera', k === 'PageDown' ? 1 : -1); return true; }
   if (k === '[' || k === ']'){ e.preventDefault(); const L = PV.loop; if (k === '[') L.a = r3(Math.max(0, ED.t)); else L.b = r3(Math.max(0, ED.t)); if (L.b > L.a + .1) L.on = true; toast('Titik ' + (k === '[' ? 'A ' : 'B ') + fmt(k === '[' ? L.a : L.b) + (L.on ? ' · ulang rentang aktif' : '')); ED.kotor = true; if (ED.tab === 'pratinjau') segarPanel(); return true; }
+  if (k === 'f' || k === 'F'){ e.preventDefault(); ganti3Lay(); return true; }
   if (k === '\\'){ e.preventDefault(); const L = PV.loop; if (!(L.b > L.a + .1)) { toast('Atur titik A dan B dulu (tombol [ dan ]).'); return true; } L.on = !L.on; toast('Ulang rentang ' + (L.on ? 'aktif' : 'mati')); ED.kotor = true; if (ED.tab === 'pratinjau') segarPanel(); return true; }
   return false; }
 // ---- pemandu di layar (hanya pratinjau) ----
@@ -11092,6 +11124,84 @@ PANDUAN.push(['pratinjau', 'Pratinjau dan pemutaran manual', 'pratinjau', [
   'Kualitas pratinjau (ketajaman, bayangan, batas bingkai) membantu di perangkat lemah. Ekspor dan render memakai pengaturannya sendiri.',
   'Pemandu di layar: area aman, garis sepertiga, titik tengah, diagonal, kode waktu, dan nama kamera. Tidak ikut ke rekaman.',
   'Pintasan: spasi putar atau jeda; panah kiri dan kanan lompat; Shift + panah 10 kali lipat; koma dan titik satu bingkai; PageUp dan PageDown pindah kamera; [ ] titik A dan B; \\ ulang rentang.']]);
+
+// ---------- tata letak pratinjau, mode sederhana, panel ringkas, proyek baru / episode berikutnya ----------
+function layPref(){ return {m:'normal', ...(pref().lay || {})}; }
+function modeSederhana(){ return (pref().mode || 'sederhana') === 'sederhana'; }
+function setLay(o){ setPref('lay', {...layPref(), ...o}); terapkanLayout(); }
+function terapkanLayout(){
+  const ed = document.getElementById('ed'); if (!ed) return; const L = layPref(), hp = !!ED.hp, potret = hp && !ED.hpl, T = tampil(), W = innerWidth, H = innerHeight;
+  ed.classList.toggle('sd', modeSederhana()); for (const m in LAY_NAMA) ed.classList.toggle('lay-' + m, L.m === m);
+  const b = document.getElementById('bLay'); if (b){ b.textContent = L.m === 'normal' ? '⛶' : '⛶ ' + LAY_NAMA[L.m]; b.classList.toggle('on', L.m !== 'normal'); b.title = 'Ukuran pratinjau: ' + LAY_NAMA[L.m] + ' (ketuk untuk ganti; tombol F)'; }
+  const bm = document.getElementById('bMode'); if (bm) bm.textContent = 'Mode: ' + (modeSederhana() ? 'Sederhana' : 'Lengkap');
+  if (potret){ ed.style.gridTemplateColumns = ''; ed.style.gridTemplateRows = ''; }
+  else { let pw = hp ? (L.hpw ?? Math.round(Math.max(250, Math.min(W*.33, 400)))) : T.lebarPanel, th = hp ? (L.hth ?? Math.round(Math.max(100, Math.min(H*.3, 150)))) : T.tinggiTL;
+    if (L.m === 'lebar'){ pw = 0; th = L.lth ?? (hp ? 96 : Math.min(th, 150)); } else if (L.m === 'penuh'){ pw = 0; th = 0; }
+    ed.style.gridTemplateColumns = pw ? 'minmax(0,1fr) ' + pw + 'px' : 'minmax(0,1fr)'; ed.style.gridTemplateRows = th ? 'auto minmax(0,1fr) ' + th + 'px' : 'auto minmax(0,1fr)'; }
+  ED.kotor = true; requestAnimationFrame(() => { posisiSplit(); try { resize(); } catch (e){} }); }
+function ganti3Lay(){ const urut = ['normal', 'lebar', 'penuh'], L = layPref(), n = urut[(urut.indexOf(L.m) + 1) % 3]; setLay({m:n});
+  toast(n === 'normal' ? 'Tampilan normal.' : n === 'lebar' ? 'Pratinjau lebar: panel disembunyikan, timeline diperkecil. Ketuk ⛶ lagi untuk layar penuh.' : 'Pratinjau penuh: hanya layar film. Ketuk ⛶ lagi untuk kembali.', 3500); if (ED.hp && !ED.hpl && n !== 'normal') toast('Putar HP ke samping supaya layar film lebih besar.', 4000); }
+function posisiSplit(){ const ed = document.getElementById('ed'); if (!ed) return; let v = document.getElementById('spV'), h = document.getElementById('spH');
+  if (!v){ v = el('div', {id:'spV', class:'spl v', title:'Seret untuk mengubah lebar panel', role:'separator'}); h = el('div', {id:'spH', class:'spl h', title:'Seret untuk mengubah tinggi timeline', role:'separator'}); ed.append(v, h); pasangSplit(v, 'v'); pasangSplit(h, 'h'); }
+  const L = layPref(), potret = ED.hp && !ED.hpl, zoom = (tampil().skala || 100) !== 100, insp = ed.querySelector('.insp'), tl = ed.querySelector('.tl'), r = ed.getBoundingClientRect();
+  const lihatV = !potret && !zoom && L.m === 'normal', lihatH = !potret && !zoom && L.m !== 'penuh';
+  v.style.display = lihatV ? 'block' : 'none'; h.style.display = lihatH ? 'block' : 'none';
+  if (lihatV){ const q = insp.getBoundingClientRect(); v.style.left = (q.left - r.left - 8) + 'px'; v.style.top = (q.top - r.top) + 'px'; v.style.height = q.height + 'px'; }
+  if (lihatH){ const q = tl.getBoundingClientRect(); h.style.top = (q.top - r.top - 8) + 'px'; h.style.left = (q.left - r.left) + 'px'; h.style.width = q.width + 'px'; } }
+function pasangSplit(n, arah){ n.style.touchAction = 'none';
+  n.addEventListener('pointerdown', e => { e.preventDefault(); n.setPointerCapture(e.pointerId); n.classList.add('on'); const ed = document.getElementById('ed'), r = ed.getBoundingClientRect(), hp = !!ED.hp, L0 = layPref(); let nilai = null;
+    const mv = q => { if (arah === 'v'){ nilai = Math.round(Math.max(220, Math.min(innerWidth*.7, r.right - q.clientX))); ed.style.gridTemplateColumns = 'minmax(0,1fr) ' + nilai + 'px'; }
+      else { nilai = Math.round(Math.max(56, Math.min(innerHeight - 170, r.bottom - q.clientY))); ed.style.gridTemplateRows = 'auto minmax(0,1fr) ' + nilai + 'px'; } posisiSplit(); ED.kotor = true; };
+    const up = () => { n.classList.remove('on'); n.removeEventListener('pointermove', mv); n.removeEventListener('pointerup', up); n.removeEventListener('pointercancel', up); if (nilai == null) return;
+      if (arah === 'v'){ if (hp) setLay({hpw:nilai}); else setTampil('lebarPanel', nilai); } else { if (L0.m === 'lebar') setLay({lth:nilai}); else if (hp) setLay({hth:nilai}); else setTampil('tinggiTL', nilai); } terapkanLayout(); };
+    n.addEventListener('pointermove', mv); n.addEventListener('pointerup', up); n.addEventListener('pointercancel', up); }); }
+function gantiMode(){ setPref('mode', modeSederhana() ? 'lengkap' : 'sederhana'); ED.semuaTab = false; terapkanLayout(); segar(); toast(modeSederhana() ? 'Mode Sederhana: hanya alat utama yang tampil. Semua alat lain ada di “Lainnya”.' : 'Mode Lengkap: semua tab dan bagian terbuka.', 3500); }
+function pasangLayout(){ const bar = $('#bPutar').parentElement; if (!$('#bLay')){ const b = el('button', {class:'btn', id:'bLay', onclick:ganti3Lay}, '⛶'); const bm = el('button', {class:'btn', id:'bMode', title:'Ganti antara Sederhana dan Lengkap', onclick:gantiMode}, 'Mode: Sederhana'); const bb = el('button', {class:'btn', id:'bBaru', title:'Proyek baru atau episode berikutnya', onclick:() => dialogBaru()}, '＋ Baru');
+    $('#bUndo').before(b); $('#bSimpan').before(bb, bm); }
+  addEventListener('resize', () => { clearTimeout(terapkanLayout._t); terapkanLayout._t = setTimeout(terapkanLayout, 160); }); if (window.ResizeObserver) new ResizeObserver(() => posisiSplit()).observe(document.getElementById('ed'));
+  terapkanLayout(); }
+// ---- panel ringkas: tiap bagian bisa dilipat ----
+function rapikanPanel(p){ const kids = [...p.children], idx = kids.map((k, i) => k.tagName === 'H3' ? i : -1).filter(i => i >= 0); if (idx.length < 2) return; const sd = modeSederhana(); ED.buka = ED.buka || pref().buka || {};
+  const frag = document.createDocumentFragment(); kids.slice(0, idx[0]).forEach(n => frag.append(n)); const daftar = [];
+  if (idx.length >= 3) frag.append(el('div', {class:'sekbtn'}, el('button', {class:'btn sm', onclick:() => sekSemua(true)}, 'Buka semua'), el('button', {class:'btn sm', onclick:() => sekSemua(false)}, 'Tutup semua')));
+  idx.forEach((s, j) => { const h = kids[s], akhir = j + 1 < idx.length ? idx[j + 1] : kids.length, key = ED.tab + '|' + h.textContent, d = document.createElement('details'), sm = document.createElement('summary');
+    d.className = 'sek'; d.open = key in ED.buka ? !!ED.buka[key] : (!sd || j === 0); sm.append(h); d.append(sm); for (let i = s + 1; i < akhir; i++) d.append(kids[i]);
+    sm.addEventListener('click', () => setTimeout(() => { ED.buka[key] = d.open; try { setPref('buka', ED.buka); } catch (e){} }, 0)); d._k = key; daftar.push(d); frag.append(d); }); p.append(frag); }
+function sekSemua(buka){ document.querySelectorAll('#panel details.sek').forEach(d => { d.open = buka; ED.buka[d._k] = buka; }); try { setPref('buka', ED.buka); } catch (e){} }
+// ---- proyek baru / episode berikutnya ----
+function nomorEpisode(){ const m = String(P.judul || '').match(/Eps\s*(\d+)/i); return m ? +m[1] : 1; }
+function rakitProyekBaru(S, ep){ const a0 = P.adegan.find(a => a.id === S.lokasi) || P.adegan[0], q = JSON.parse(JSON.stringify(P)), dur = Math.max(5, +S.dur || 30);
+  const judulKartu = ep ? 'Eps ' + S.no + (S.judul ? ' · ' + S.judul : '') : (S.judul || 'Proyek baru');
+  q.judul = ep ? 'Absen Eps ' + S.no + (S.judul ? ': ' + S.judul : '') : (S.judul || 'Proyek baru'); q.adegan = [{id:a0.id, nama:a0.nama, t0:0, t1:dur}]; q.TOTAL = dur;
+  const tpl = P.SHOTS.find(s => s.sc === a0.id) || P.SHOTS[0]; q.SHOTS = [{...JSON.parse(JSON.stringify(tpl)), t0:0, t1:dur, sc:a0.id}];
+  const st = {}; P.EV.slice().sort((x, y) => x.t - y.t).forEach(e => { if (e.t > a0.t0 + .5) return; const o = {...e.o}; const pts = o.jalanSpec && o.jalanSpec.pts; if (pts && pts.length) o.pos = [...pts[pts.length - 1]]; delete o.jalanSpec; st[e.id] = {...(st[e.id] || {}), ...o}; });
+  q.EV = Object.keys(st).map((id, i) => ({t:0, id, o:st[id], sc:a0.id, n:i + 1}));
+  q.LINES = []; q.TRACKS = []; q.EXTRA = []; q.LOOK = []; q.CUACA = []; q.LENSA = []; q.RAMAI = []; q.BENDA = []; q.KURVA = [];
+  q.CARDS = S.kartu ? [{t0:.3, t1:Math.min(4, dur - .2), teks:'ABSEN\\N' + judulKartu, gaya:'judul'}] : []; return q; }
+async function buatProyekBaru(S, ep){ if (ED.kunci) return toast('Proyek sedang dikunci (mode baca).'); try { if (S.unduh) await simpanProyek(false); } catch (e){}
+  simpanVersi('Sebelum ' + (ep ? 'episode ' + S.no : 'proyek baru')); const q = rakitProyekBaru(S, ep); dorong(); P = q; P.TRACKS = P.TRACKS || []; ED.sel = null; ED.pilihEv = null; ED.t = 0; ED.bebas = false; ED.tab = 'dialog'; sinkron(); segar();
+  toast((ep ? 'Episode ' + S.no : 'Proyek baru') + ' siap. Proyek sebelumnya tersimpan sebagai versi dan bisa diurungkan (Ctrl+Z).', 5000); }
+function dialogBaru(mode){ const d = $('#dlg'); if (!d) return; let ep = mode === 'episode'; const lok = P.adegan.map(a => [a.id, a.nama || a.id]), bers = [...P.CARDS].reverse().find(c => c.gaya === 'bersambung');
+  const S = {no:nomorEpisode() + 1, judul:'', lokasi:(ep ? P.adegan[P.adegan.length - 1] : P.adegan[0]).id, dur:ep ? 60 : 30, unduh:true, kartu:true};
+  const gambar = () => { d.replaceChildren(el('h2', {}, ep ? 'Episode berikutnya' : 'Proyek baru'),
+    el('div', {class:'row2', style:'margin-bottom:6px'}, el('button', {class:'btn' + (!ep ? ' pr' : ''), onclick:() => { ep = false; S.dur = 30; S.lokasi = P.adegan[0].id; gambar(); }}, 'Proyek kosong'), el('button', {class:'btn' + (ep ? ' pr' : ''), onclick:() => { ep = true; S.dur = 60; S.lokasi = P.adegan[P.adegan.length - 1].id; gambar(); }}, 'Episode berikutnya')),
+    el('p', {class:'note'}, ep ? 'Mulai episode baru dengan pengaturan yang sama: tokoh, tampilan teks, kredit, watermark, gerak, bibir, wajah, pose tersimpan, dan ekspor. Dialog, kamera, aksi, dan suara dikosongkan.' : 'Mulai dari layar kosong dengan pengaturan yang sama. Dialog, kamera, aksi, dan suara dikosongkan.'),
+    ep ? FD('Nomor episode', numIn(S.no, x => { S.no = Math.max(1, Math.round(x ?? S.no)); }, {step:1, min:1})) : null,
+    FD(ep ? 'Judul episode' : 'Judul proyek', el('input', {value:S.judul, placeholder:ep ? 'mis. Kenalan di Kantin' : 'mis. Uji adegan', oninput:e => { S.judul = e.target.value; }})),
+    FD('Lokasi awal', pilihIn(lok, S.lokasi, x => { S.lokasi = x; })), FD('Durasi awal (dtk)', numIn(S.dur, x => { S.dur = Math.max(5, x ?? 30); }, {step:5, min:5})),
+    FD('Kartu judul', cekIn(S.kartu, x => { S.kartu = x; })), FD('Unduh berkas proyek sekarang', cekIn(S.unduh, x => { S.unduh = x; })),
+    ep && bers ? el('p', {class:'note'}, 'Akhir episode sebelumnya: ' + String(bers.teks).replace(/\\N/g, ' ')) : null,
+    el('p', {class:'note'}, 'Proyek yang sekarang disimpan otomatis sebagai versi di browser, dan perubahan ini bisa diurungkan dengan Ctrl+Z. Tokoh dimulai dari posisi awal lokasi yang dipilih. Durasi bisa diperpanjang nanti dengan menarik blok kamera.'),
+    el('div', {class:'row2', style:'margin-top:8px'}, el('button', {class:'btn pr', style:'min-height:44px', onclick:() => { d.close(); buatProyekBaru(S, ep); }}, ep ? 'Buat episode' : 'Buat proyek'), el('button', {class:'btn', style:'min-height:44px', onclick:() => d.close()}, 'Batal'))); };
+  gambar(); d.showModal(); }
+function panelBaruProyek(p){ p.append(el('h3', {}, 'Proyek dan episode'), el('p', {class:'note'}, 'Mulai pekerjaan baru tanpa kehilangan yang lama. Yang sekarang tersimpan sebagai versi, dan perubahannya bisa diurungkan.'),
+  el('div', {class:'row2'}, el('button', {class:'btn pr', onclick:() => dialogBaru('proyek')}, '＋ Proyek baru'), el('button', {class:'btn pr', onclick:() => dialogBaru('episode')}, 'Episode berikutnya →'))); }
+PANDUAN.push(['tataletak', 'Ukuran pratinjau, mode, dan proyek baru', 'ui', [
+  'Tombol ⛶ di bilah atas mengganti ukuran pratinjau: Normal, Lebar (panel disembunyikan dan timeline diperkecil), dan Penuh (hanya layar film). Pintasan: tombol F. Di HP, putar ke samping supaya layar film lebih besar.',
+  'Seret garis pemisah di antara layar film dan panel (lebar panel) atau timeline (tinggi timeline) untuk menyesuaikan sendiri. Ukurannya diingat.',
+  'Mode Sederhana menampilkan alat utama saja, melipat bagian panel yang jarang dipakai, dan menyembunyikan baris timeline yang masih kosong. Mode Lengkap menampilkan semuanya. Semua alat tetap ada di tab “Lainnya”.',
+  'Setiap bagian panel bisa dilipat atau dibuka dengan mengetuk judulnya. Tombol Buka semua dan Tutup semua ada di atas panel.',
+  'Tombol ＋ Baru (atau tab Proyek) membuka Proyek baru dan Episode berikutnya. Proyek yang sekarang disimpan sebagai versi, dan bisa diurungkan dengan Ctrl+Z.']]);
 
 resize(); setShowAll(false); camera.position.copy(camGoal.pos); controls.target.copy(camGoal.tgt);
 document.getElementById('load').remove();

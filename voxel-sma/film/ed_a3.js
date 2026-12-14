@@ -158,11 +158,14 @@ function terapkanTampilan(){
   ed.style.zoom = T.skala === 100 ? '' : T.skala/100; ed.style.fontFamily = HURUF_UI[T.huruf] || HURUF_UI.standar;
   ed.style.setProperty('--ac', T.aksen); ed.style.setProperty('--tlh', T.tinggiTL + 'px'); ed.style.gridTemplateColumns = 'minmax(0,1fr) ' + T.lebarPanel + 'px';
   const kl = {hk:T.kontras, diam:!T.gerak, fokus:T.fokus, sentuh:T.sentuh, pola:T.pola, renggang:T.jarak, rapat:T.padat === 'rapat', lega:T.padat === 'lega'}; for (const k in kl) ed.classList.toggle(k, !!kl[k]);
-  ED.toastDtk = T.toastDtk; ED.kotor = true; if (typeof terapkanHp === 'function') terapkanHp(); setTimeout(() => { try { resize(); } catch (e){} }, 50);
+  ED.toastDtk = T.toastDtk; ED.kotor = true; if (typeof terapkanHp === 'function') terapkanHp(); if (typeof terapkanLayout === 'function') terapkanLayout(); setTimeout(() => { try { resize(); } catch (e){} }, 50);
 }
 function panelTampilan(p){
   const T = tampil(), pil = (opts, v, k, num) => pilihIn(opts, v, x => { setTampil(k, num ? +x : x); segar(); }), cek = (v, k) => cekIn(v, x => { setTampil(k, x); segar(); });
   p.append(el('h3', {}, 'Tampilan'), el('p', {class:'note'}, 'Pengaturan ini hanya mengubah antarmuka editor, bukan isi film. Tersimpan di browser ini.'),
+    FD('Mode antarmuka', pilihIn([['sederhana', 'Sederhana (alat utama)'], ['lengkap', 'Lengkap (semua alat)']], pref().mode || 'sederhana', x => { setPref('mode', x); ED.semuaTab = false; terapkanLayout(); segar(); })),
+    FD('Ukuran pratinjau', pilihIn([['normal', 'Normal'], ['lebar', 'Lebar (panel tersembunyi)'], ['penuh', 'Penuh (hanya film)']], layPref().m, x => { setLay({m:x}); segarPanel(); })),
+    el('div', {class:'row2'}, el('button', {class:'btn', onclick:() => { setPref('lay', {}); terapkanLayout(); setTampil('lebarPanel', 390); setTampil('tinggiTL', 270); segar(); toast('Ukuran tata letak dikembalikan.'); }}, 'Reset ukuran panel dan timeline'), el('button', {class:'btn', onclick:() => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (e){ toast('Layar penuh tidak tersedia.'); } }}, 'Layar penuh perangkat')),
     FD('Tata letak', pilihIn([['otomatis', 'Otomatis (ponsel bila layar sempit)'], ['ponsel', 'Ponsel'], ['komputer', 'Komputer']], pref().tataletak || 'otomatis', x => { setPref('tataletak', x); terapkanHp(); segar(); })),
     FD('Tema', pil([['otomatis', 'Ikuti sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']], T.tema, 'tema')),
     FD('Ukuran antarmuka', pil([[85, '85% (kecil)'], [100, '100% (normal)'], [115, '115%'], [130, '130% (besar)'], [150, '150% (sangat besar)']], T.skala, 'skala', true)),
