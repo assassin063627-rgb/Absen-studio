@@ -1,5 +1,4 @@
 node_modules/
 film/out/
-film/app/offline.html
 *.mp4
 *.zip

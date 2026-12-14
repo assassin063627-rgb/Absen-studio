@@ -35,6 +35,7 @@ Editor diterbitkan otomatis oleh `.github/workflows/pages.yml` setiap `studio.ht
 |---|---|
 | `/` | Editor (`studio.html`) |
 | `/app/` | Aplikasi PWA, bisa dipasang dan jalan offline |
+| `/app/offline.html` | Satu berkas offline lengkap (4,8 MB, semua aset dan suara di dalamnya); unduh lalu buka dari penyimpanan |
 | `/render_hd.js` | Skrip render HD |
 
 Pengaktifan satu kali: di GitHub buka **Settings → Pages → Build and deployment → Source: GitHub Actions**, lalu jalankan workflow dari tab **Actions** (atau dorong perubahan ke `main`). Setelah `python3 build.py editor --cepat` dan `python3 build_app.py`, commit `studio.html` dan `app/` agar situs ikut diperbarui.
