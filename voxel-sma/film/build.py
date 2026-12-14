@@ -1,0 +1,50 @@
+# Membangun halaman film.
+#   python3 build.py gen     -> gen.html     : pemutar + sutradara (pembuat proyek Eps 1), dipakai untuk membuat proyek-eps1.json
+#   python3 build.py editor  -> editor.html  : pemutar + editor + proyek bawaan (halaman editor di browser)
+import os, sys, subprocess, json, re
+d=os.path.dirname(os.path.abspath(__file__)); root=os.path.dirname(d)
+mode=sys.argv[1] if len(sys.argv)>1 else 'editor'
+if '--cepat' not in sys.argv:
+    subprocess.run(['python3',os.path.join(root,'sekolah','build.py')],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run(['python3',os.path.join(root,'gabung','build.py')],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+h=open(os.path.join(root,'gabung','index.html')).read()
+def R(a,b):
+    global h; n=h.count(a); assert n==1,(a[:70],n); h=h.replace(a,b)
+rd=lambda n: open(os.path.join(d,n)).read()
+# mulut mengikuti suara; benda tetap (ransel); getaran gugup lebih halus; gerak mulai dari waktu kejadian
+R("setFaceExpr(F, simOn(ud0) && ud0.sim?.talk ? talkEx(ex, t, ud0) : ex,","setFaceExpr(F, (ud0.bicara || simOn(ud0) && ud0.sim?.talk) ? talkEx(ex, t, ud0) : ex,")
+R("  const lvl = gap ? 0 : s > .55 ? 2 : s > -.35 ? 1 : 0;", "  const lvl = ud.lvlFilm !== undefined ? ud.lvlFilm : gap ? 0 : s > .55 ? 2 : s > -.35 ? 1 : 0;")
+R("  if (!reduce && t > ud.gzNext && !simOn(ud0)){","  if (ud.gzFilm){ ud.gz = ud.gzFilm.slice(); ud.gzNext = t + 1; }\n  else if (!reduce && window.__wk?.lirik !== false && t > ud.gzNext && !simOn(ud0)){")
+R("  const shut = canBlink && !reduce && t > ud.nextBlink && t < ud.nextBlink + .13;\n  if (t > ud.nextBlink + .13) ud.nextBlink = t + 2.2 + Math.random()*3.5;", "  const kdp = window.__wk?.kedip ?? 1, kdd = window.__wk?.dur ?? .13;\n  const shut = canBlink && kdp > 0 && !reduce && t > ud.nextBlink && t < ud.nextBlink + kdd;\n  if (t > ud.nextBlink + kdd) ud.nextBlink = t + (2.2 + Math.random()*3.5)/Math.max(.05, kdp);")
+R("  if (M?.gz && ud.gzBase !== M.id){","  if (!ud.gzFilm && M?.gz && ud.gzBase !== M.id){")
+R("  if (ps === 'duduk' && J.spine.rotation.x < 0 && Math.abs(J.spine.rotation.y) < 1.5){","  { ud.kepP = ud.kepP || [0, 0, 0]; const kt = ud.kepFilm || [0, 0], bt = ud.badanFilm || 0, kk = Math.min(1, dt*6); ud.kepP[0] += (kt[0] - ud.kepP[0])*kk; ud.kepP[1] += (kt[1] - ud.kepP[1])*kk; ud.kepP[2] += (bt - ud.kepP[2])*kk;\n    J.head.rotation.y += ud.kepP[0]; J.head.rotation.x += ud.kepP[1]; J.spine.rotation.y += ud.kepP[2]; }\n  { const LM = ud.lmbFilm || {}, lp = ud.lmbP || (ud.lmbP = {}), lt = ud.lmbT || (ud.lmbT = {}), k3 = Math.min(1, dt*8);\n    for (const jn of ['shR', 'shL', 'elR', 'elL', 'hipR', 'hipL', 'kneeR', 'kneeL']){ if (LM[jn]) lt[jn] = LM[jn]; lp[jn] = (lp[jn] ?? 0) + ((LM[jn] ? 1 : 0) - (lp[jn] ?? 0))*k3; if (lp[jn] < .003 || !lt[jn]) continue;\n      const r = J[jn].rotation, w = lp[jn], T = lt[jn]; r.x += (T[0] - r.x)*w; r.y += (T[1] - r.y)*w; r.z += (T[2] - r.z)*w; } }\n  if (ps === 'duduk' && J.spine.rotation.x < 0 && Math.abs(J.spine.rotation.y) < 1.5){")
+R("    for (const [sd, v] of [['L', gL], ['R', gR]]){ const h = J.hand?.[sd]; if (!h) continue;","    if (ud.jariFilm){ if (ud.jariFilm.L) gL = ud.jariFilm.L; if (ud.jariFilm.R) gR = ud.jariFilm.R; }\n    for (const [sd, v] of [['L', gL], ['R', gR]]){ const h = J.hand?.[sd]; if (!h) continue;")
+R("  const X0 = FX[ex], eyesOpen =","  if (ud.exMan){ const key = ex + '#' + JSON.stringify(ud.exMan); if (!FX[key]) FX[key] = {...(FX[ex] || FX.tenang), ...ud.exMan}; ex = key; }\n  const X0 = FX[ex], eyesOpen =")
+R("const SUN_DIR = new V3(-.5, 1, .42).normalize();","const SUN_DIR = new V3(-.5, 1, .42).normalize(); sun.userData.dir = SUN_DIR;")
+R("const wantP = M?.props || [],", "const wantP = (M?.props || []).concat(p.userData.propsTetap || []),")
+R("ud.blendDur = Math.min(1.2, Math.max(.3, .22 + ang*.09 + Math.abs(dy)*.05 + dxz*.03 + rot*.2));", "ud.blendDur = (window.__peralihan ?? 1)*Math.min(1.2, Math.max(.3, .22 + ang*.09 + Math.abs(dy)*.05 + dxz*.03 + rot*.2));")
+R("  const km = k - (ud0.motK0 ?? 0);", "  if (ud0.filmT0 !== undefined) ud0.motK0 = (ud0.filmT0 + p.userData.phase)*(S.tp ?? 1);\n  const km = k - (ud0.motK0 ?? 0);")
+R("Math.sin(t*40)*.025*X.sh*V; J.head.rotation.z += Math.sin(t*33)*.012*X.sh;", "Math.sin(t*8)*.01*X.sh*V; J.head.rotation.z += Math.sin(t*6.5)*.005*X.sh;")
+mark="\nresize(); setShowAll(false); camera.position.copy"
+if mode=='gen':
+    pre="\nconst SUARA = "+rd('suara.json')+";\nconst PUSTAKA = SUARA;\n"
+    post="\nFILM = bangunFilm(PROYEK0);\nwindow.__film = {renderer, scene, camera, people, siapkan:filmSiapkan, frame:filmFrame, FILM, jpeg:q => renderer.domElement.toDataURL('image/jpeg', q || .9)};\n"
+    R(mark,"\n"+pre+rd('pemutar.js')+"\n"+rd('sutradara.js')+post+mark)
+    open(os.path.join(d,'gen.html'),'w').write(h); print('gen',len(h))
+else:
+    # editor: halaman lama disembunyikan, stage dipindah ke editor; loop & resize lama tunduk pada editor
+    R("function loop(){\n  const t = FREEZE ?? (reduce ? 0 : clock.elapsedTime);","function loop(){\n  if (window.__edOn){ requestAnimationFrame(loop); return; }\n  const t = FREEZE ?? (reduce ? 0 : clock.elapsedTime);")
+    R("function resize(){ const w = stage.clientWidth, h = stage.clientHeight;","function resize(){ if (window.__edLock) return; const w = stage.clientWidth, h = stage.clientHeight;")
+    proj=open(os.path.join(d,'proyek-eps1.json')).read().replace('<','\\u003c')
+    pre="\nconst PROYEK_BAWAAN = "+proj+";\n"
+    import glob
+    ed="\n".join(open(f).read() for f in sorted(glob.glob(os.path.join(d,'ed_*.js'))))
+    _i=h.index('function makeProp(name, p){'); _j=h.index('\nfunction ',_i+10)
+    _n=sorted(set(re.findall(r"name === '(\w+)'",h[_i:_j]))-{'outline','mitraKerah','mitraPeluk','mitraSalam','mitraTarik','riak'})
+    pre+="const DAFTAR_BENDA = "+json.dumps(_n)+";\n"
+    R(mark,"\n"+pre+"const PUSTAKA = {};\n"+rd('pemutar.js')+"\n"+ed+mark)
+    h=h.replace('</head>','<style>'+rd('editor.css')+'</style></head>',1)
+    h=h.replace('<body>','<body>'+rd('editor.frag.html'),1)
+    import re
+    h=re.sub(r'<title>[^<]*</title>','<title>Studio Absen: editor film</title><meta name="claude:search" content="Editor film animasi 3D di browser: atur kamera, ekspresi, gerakan dan jalur jalan karakter voxel di sekolah, pasang suara dialog dan soundtrack di timeline, lalu putar atau rekam sebagai video.">',h,1)
+    open(os.path.join(d,'studio.html'),'w').write(h); print('studio',len(h))

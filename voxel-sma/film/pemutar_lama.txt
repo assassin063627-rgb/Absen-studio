@@ -1,0 +1,90 @@
+// ---------- pemutar: menerapkan keadaan pada waktu t ----------
+const _v = new THREE.Vector3();
+let ANGKOT = null;
+function buatAngkot(){
+  const g = new THREE.Group(), m = c => new THREE.MeshToonMaterial({color:c, gradientMap:ramp});
+  const kot = (w, h, d, c, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m(c)); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  kot(4.4, 1.25, 1.75, 0x2a8fb8, 0, 1.05, 0); kot(3.3, .78, 1.72, 0x2a8fb8, -.45, 2.05, 0); kot(3.36, .1, 1.78, 0xe8e8e8, -.45, 2.48, 0);
+  kot(4.42, .14, 1.77, 0xf2f2f2, 0, 1.25, 0);                                       // garis putih
+  for (const x of [-1.6, -.75, .1, .85]) for (const z of [-.87, .87]) kot(.72, .52, .02, 0x24303a, x - .45, 2.07, z);
+  kot(.02, .6, 1.5, 0x24303a, 1.21, 2.0, 0);                                         // kaca depan
+  kot(.02, .55, 1.4, 0x24303a, -2.11, 2.0, 0);                                       // kaca belakang
+  kot(.9, 1.55, .03, 0x14191e, -1.55, 1.25, -.89);                                    // pintu samping terbuka (rongga)
+  kot(.14, .2, .5, 0xfff1b8, 2.2, 1.15, -.55); kot(.14, .2, .5, 0xfff1b8, 2.2, 1.15, .55);
+  const ban = new THREE.CylinderGeometry(.36, .36, .28, 16); ban.rotateX(Math.PI/2);
+  for (const x of [-1.35, 1.45]) for (const z of [-.8, .8]){ const b = new THREE.Mesh(ban, m(0x1d1d22)); b.position.set(x, .36, z); g.add(b); }
+  g.scale.setScalar(FILM.S); scene.add(g); return g;
+}
+function filmTerapkan(t){
+  const S = FILM.S, sc = (FILM.ADEGAN_WAKTU.find(a => t >= a[1] && t < a[2]) || FILM.ADEGAN_WAKTU[2])[0];
+  const st = {};
+  const ad = FILM.ADEGAN_WAKTU.find(a => a[0] === sc);
+  for (const e of FILM.EV){ if (e.sc !== sc || e.t > t + 1e-6) continue; const s = st[e.id] || (st[e.id] = {}); Object.assign(s, e.o); if ('pos' in e.o) delete s.jalan;
+    if ('pose' in e.o || 'duduk' in e.o || 'jalan' in e.o || 'pos' in e.o) s._tp = e.o.jalan ? e.o.jalan.t0 : e.t; }
+  if (FILM._sc !== sc){ FILM._sc = sc; people.forEach(p => { if (!p) return; const u = p.userData; u.from = null; u.snap = null; u.lastPs = undefined; }); }
+  people.forEach((p, i) => { if (p){ p.visible = false; if (!st[CHARS[i].id]) p.userData._ada = false; } });
+  for (const id in st){
+    const i = FILM.idx[id], p = people[i], ud = p.userData, s = st[id];
+    if (s.sembunyi){ p.visible = false; ud._ada = false; continue; }
+    if (!ud._ada){ ud.from = null; ud.snap = null; ud.lastPs = undefined; ud._ada = true; }
+    p.visible = true; ud.sekolah = true;
+    let x, z, y, ry = s.ry ?? ud.baseRy;
+    if (s.jalan && t < s.jalan.t1){
+      const J = s.jalan, f = Math.max(0, (t - J.t0)/(J.t1 - J.t0))*J.L; let acc = 0;
+      for (let k = 1; k < J.pts.length; k++){ const a = J.pts[k-1], b = J.pts[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (acc + L >= f || k === J.pts.length - 1){ const u = Math.min(1, (f - acc)/L); x = a[0] + (b[0] - a[0])*u; z = a[1] + (b[1] - a[1])*u; ry = Math.atan2(b[0] - a[0], b[1] - a[1]); break; }
+        acc += L; }
+    } else if (s.pos){ [x, z] = s.pos; y = s.pos[2]; }
+    if (x === undefined) continue;
+    if (y === undefined) y = s.duduk ? FILM.FLm : tanah(x, z);
+    ud.base.set(x*S, y*S, z*S); ud.baseRy = ry;
+    if (s.duduk){ ud.pose = 'duduk'; ud.kursiSek = true; } else { ud.kursiSek = false; if (s.pose) ud.pose = s.pose; else delete ud.pose; }
+    if (s.jalan && t < s.jalan.t1) ud.pose = s.jalan.gaya;
+    ud.propsTetap = s.tas ? ['ransel'] : null; ud.filmT0 = s._tp ?? ad[1];
+    ud.expr = s.expr || 'netral';
+    { const L = FILM.LINES.find(L => L.id === id && t >= L.t0 && t < L.t1);
+      ud.bicara = !!L && (L.suara ? true : t < L.t1 - .15);
+      if (L && L.suara){ const E = SUARA[L.suara].env, i = Math.floor((t - L.t0 + L.off)*24), v = Math.max(E[i] || 0, ((E[i-1] || 0) + (E[i+1] || 0))*.5), g = ud.lvlFilm ?? 0;
+        ud.lvlFilm = v < (g ? .09 : .14) ? 0 : v < .42 ? 1 : 2; } else ud.lvlFilm = undefined; }
+  }
+  // angkot
+  for (const X of FILM.EXTRA){ if (X.jenis !== 'angkot') continue; if (!ANGKOT) ANGKOT = buatAngkot();
+    const [b0, b1] = X.berhenti, mulus = u => u*u*(3 - 2*u); let x;
+    if (sc !== 'gerbang' || t < X.t0) x = X.x0 - 100; else if (t < b0) x = X.x0 + (X.xs - X.x0)*mulus(Math.min(1, (t - X.t0)/(b0 - X.t0))); else if (t < b1) x = X.xs; else x = X.xs + (X.x1 - X.xs)*Math.pow(Math.min(1, (t - b1)/5), 1.6);
+    ANGKOT.position.set(x*S, .03*S, X.z*S); ANGKOT.visible = x > X.x0 - 50; }
+  return sc;
+}
+// tinggi pijakan (lantai, paving, panggung) di bawah titik x,z (meter), dicari sekali lalu disimpan
+const TANAH = new Map(); let RCT = null;
+function tanah(x, z){
+  const key = Math.round(x*8) + ',' + Math.round(z*8); if (TANAH.has(key)) return TANAH.get(key);
+  const S = FILM.S; RCT = RCT || new THREE.Raycaster(); RCT.set(new THREE.Vector3(x*S, .5*S, z*S), new THREE.Vector3(0, -1, 0)); RCT.far = .8*S;
+  const h = RCT.intersectObject(SEK.api.root, true).find(h => h.object.visible && !(h.object.material && h.object.material.transparent && h.object.material.opacity < .5));
+  const y = h ? Math.max(0, h.point.y/S) : 0; TANAH.set(key, y); return y;
+}
+function isIndoor(x, z){ // lantai bangunan setinggi FL
+  return (x > 22 && x < 46 && z > -21 && z < -9) || (x > 9 && x < 12.6 && z > 48.5 && z < 52.7) || (x > -26 && x < 26 && z > 30 && z < 40.5);
+}
+function filmKamera(t){
+  const sh = FILM.SHOTS.find(s => t >= s.t0 && t < s.t1) || FILM.SHOTS[FILM.SHOTS.length - 1];
+  const c = sh.f(), u0 = Math.min(1, Math.max(0, (t - sh.t0)/(sh.t1 - sh.t0))), u = c.tunda ? Math.max(0, (u0 - c.tunda)/(1 - c.tunda)) : u0, e = u*u*(3 - 2*u), S = FILM.S;
+  const p = c.p2 ? c.p.map((v, i) => v + (c.p2[i] - v)*e) : c.p, l = c.l2 ? c.l.map((v, i) => v + (c.l2[i] - v)*e) : c.l;
+  camera.fov = c.fov || 36; camera.position.set(p[0]*S, p[1]*S, p[2]*S); { const d = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2])*S; camera.near = Math.min(6, Math.max(.12, d*.03)); camera.far = Math.max(900, d*20); } controls.target.set(l[0]*S, l[1]*S, l[2]*S); camera.lookAt(controls.target); camera.updateProjectionMatrix();
+}
+function filmSiapkan(w, h){
+  if (!SEK.api){ CHARS.forEach((_, i) => build(i)); bangunSekolahDiSini(); }
+  setSekolah(true); SEK.api.setAtap(null);
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  SEK.api.sun.shadow.mapSize.set(2048, 2048); if (SEK.api.sun.shadow.map){ SEK.api.sun.shadow.map.dispose(); SEK.api.sun.shadow.map = null; }
+  controls.enabled = false;
+  return {total:FILM.TOTAL, lines:FILM.LINES, cards:FILM.CARDS, adegan:FILM.ADEGAN_WAKTU};
+}
+function filmFrame(t){
+  FREEZE = t;
+  filmTerapkan(t); filmKamera(t);
+  people.forEach(p => { if (!p || !p.visible) return; animate(p, t); if (p.userData.kursiSek && p.userData.props?.kursi) p.userData.props.kursi.visible = false; if (p.userData.J.rok) rokUpdate(p.userData.J); });
+  SEK.api.update(true);
+  renderer.render(scene, camera);
+}
+window.__film = {renderer, scene, camera, people, siapkan:filmSiapkan, frame:filmFrame, FILM, jpeg:q => renderer.domElement.toDataURL('image/jpeg', q || .9)};

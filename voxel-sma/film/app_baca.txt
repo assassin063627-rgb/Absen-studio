@@ -1,0 +1,21 @@
+STUDIO ABSEN: paket aplikasi
+============================
+Isi: index.html (editor + three.js sudah di dalam), sw.js (mode offline), manifest.webmanifest, ikon, folder suara/.
+
+PASANG DI HP / KOMPUTER (PWA)
+1. Unggah seluruh isi folder ini ke hosting HTTPS statis, misalnya:
+   - GitHub Pages (repo > Settings > Pages)
+   - Netlify Drop (app.netlify.com/drop: seret folder ini)
+   - Cloudflare Pages / Vercel
+2. Buka alamatnya di Chrome (Android) atau Safari (iPhone):
+   - Android: menu ⋮ > "Instal aplikasi" / "Tambahkan ke layar utama"
+   - iPhone: tombol Bagikan > "Tambah ke Layar Utama"
+   - Komputer (Chrome/Edge): ikon instal di bilah alamat
+3. Setelah terpasang, aplikasi berjalan layar penuh dan tetap bisa dibuka tanpa internet.
+
+JADIKAN APK / AAB (opsional)
+- Buka pwabuilder.com, masukkan alamat hosting dari langkah 1, pilih Android, lalu unduh paketnya.
+
+CATATAN
+- File lokal tidak bisa jadi PWA dari file:// ; untuk satu berkas yang bisa dibuka langsung, pakai studio-absen-offline.html.
+- Proyek tersimpan di browser/aplikasi masing-masing. Simpan berkas proyek (.json) secara berkala.

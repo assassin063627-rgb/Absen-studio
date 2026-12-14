@@ -1,0 +1,26 @@
+<div id="ed">
+ <div class="bar">
+  <h1>Studio <b>Absen</b></h1>
+  <button class="btn" id="bAwal" title="Ke awal (Home)">⏮</button>
+  <button class="btn pr" id="bPutar" title="Putar / jeda (spasi)">▶ Putar</button>
+  <span class="wkt" id="wkt">0:00.0 / 0:00.0</span>
+  <input type="range" id="seek" min="0" max="100" step="0.05" aria-label="Posisi waktu">
+  <button class="btn" id="bUndo" title="Urungkan (Ctrl+Z)">↶</button><button class="btn" id="bRedo" title="Ulangi (Ctrl+Y)">↷</button>
+  <button class="btn" id="bSimpan">Simpan proyek</button>
+  <button class="btn" id="bBuka">Buka proyek</button>
+  <button class="btn pr" id="bRekam">Rekam video</button>
+  <button class="btn" id="bBantu">Bantuan</button>
+  <input type="file" id="fBuka" accept=".json,application/json" hidden>
+ </div>
+ <div class="vp">
+  <div id="vpbox"><canvas id="ov"></canvas></div>
+  <div class="vptool" id="vpt"></div>
+  <div id="hint"></div>
+ </div>
+ <div class="insp"><nav class="tabs" id="tabs"></nav><div id="panel"></div></div>
+ <div class="tl">
+  <div class="tlbar" id="tlbar"></div>
+  <div id="tls"><div id="tlc"></div></div>
+ </div>
+ <dialog id="dlg"></dialog>
+</div>
