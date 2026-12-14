@@ -31,9 +31,9 @@ jobs:
         run: |
           F=voxel-sma/film
           mkdir -p _site
-          cp "$F/studio.html" _site/index.html      # editor di alamat utama
-          cp -r "$F/suara" _site/suara              # suara dialog untuk editor
-          cp -r "$F/app" _site/app                  # aplikasi PWA (offline) di /app/
+          cp -r "$F/app/." _site/                   # aplikasi PWA di alamat utama (bisa dipasang, offline)
+          mkdir -p _site/app && cp -r "$F/app/." _site/app/   # salinan di /app/ (alamat lama)
+          cp "$F/studio.html" _site/editor.html     # editor versi web biasa (butuh internet)
           cp "$F/render_hd.js" _site/render_hd.js
           touch _site/.nojekyll
           du -sh _site
