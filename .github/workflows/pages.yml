@@ -1,0 +1,45 @@
+name: Terbitkan ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'voxel-sma/film/studio.html'
+      - 'voxel-sma/film/app/**'
+      - 'voxel-sma/film/suara/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Susun situs
+        run: |
+          F=voxel-sma/film
+          mkdir -p _site
+          cp "$F/studio.html" _site/index.html      # editor di alamat utama
+          cp -r "$F/suara" _site/suara              # suara dialog untuk editor
+          cp -r "$F/app" _site/app                  # aplikasi PWA (offline) di /app/
+          cp "$F/render_hd.js" _site/render_hd.js
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

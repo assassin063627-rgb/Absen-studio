@@ -27,3 +27,14 @@ python3 build_app.py              # menghasilkan app/ dan out/studio-absen-app.z
 node voxel-sma/film/render_hd.js --proyek proyek.json --keluar hasil --tinggi 1080
 ```
 Memerlukan Playwright dan ffmpeg. Paket render juga bisa diunduh dari tab Render HD di editor.
+
+## GitHub Pages
+Editor diterbitkan otomatis oleh `.github/workflows/pages.yml` setiap `studio.html`, `app/`, atau `suara/` berubah di `main`.
+
+| Alamat | Isi |
+|---|---|
+| `/` | Editor (`studio.html`) |
+| `/app/` | Aplikasi PWA, bisa dipasang dan jalan offline |
+| `/render_hd.js` | Skrip render HD |
+
+Pengaktifan satu kali: di GitHub buka **Settings → Pages → Build and deployment → Source: GitHub Actions**, lalu jalankan workflow dari tab **Actions** (atau dorong perubahan ke `main`). Setelah `python3 build.py editor --cepat` dan `python3 build_app.py`, commit `studio.html` dan `app/` agar situs ikut diperbarui.
