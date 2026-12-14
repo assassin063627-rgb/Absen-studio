@@ -20,7 +20,7 @@ const GAYA_JALAN = MOTL.filter(x => /^jalan|^lari/.test(x[0])).map(x => [x[0], x
 const BAWAAN = ['Arief_1','Arief_2','Arief_3','Arief_4','Arief_5','Arief_6','Arief_7','Bu_dini_1','Bu_dini_2','Bu_dini_3','Bu_dini_4','Dhimas_1','Elsa_1','Pak_bombom_1','Pak_bombom_2','Pak_budi_1','Pak_budi_2','Pak_mariyadi','Pak_rama_1','Pak_rama_2','Pak_rama_3','Pak_rama_4','Pak_sigit_1','Pak_sigit_2','Rahmat_1','Rahmat_2','Rahmat_3','Rendy_1','Rendy_2','Umi_1','Umi_2'];
 let AC = null;
 function ac(){ if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); const g = AC.createGain(), d = AC.createGain(), m = AC.createGain(), dest = AC.createMediaStreamDestination();
-  d.connect(g); m.connect(g); g.connect(AC.destination); g.connect(dest); const sf = AC.createGain(); sf.connect(g); MIX.sfxBus = sf; MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.dest = dest; } return AC; }
+  { const hs = AC.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -5; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = .5; d.connect(hs); hs.connect(lp); lp.connect(g); } m.connect(g); g.connect(AC.destination); g.connect(dest); const sf = AC.createGain(); sf.connect(g); MIX.sfxBus = sf; MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.dest = dest; } return AC; }
 function hitungEnv(b){ const d = b.getChannelData(0), w = Math.round(b.sampleRate/24), n = Math.ceil(d.length/w), e = new Array(n); let mx = 1e-9;
   for (let i = 0; i < n; i++){ let s = 0, k = 0; for (let j = i*w; j < Math.min(d.length, (i + 1)*w); j++){ s += d[j]*d[j]; k++; } e[i] = Math.sqrt(s/Math.max(1, k)); if (e[i] > mx) mx = e[i]; }
   return e.map(v => +(v/mx).toFixed(2)); }
@@ -86,7 +86,7 @@ function mulaiAudio(tp){
       if (loop){ s.loop = true; s.loopStart = 0; s.loopEnd = B.dur; } s.start(conv(xm), o2, Math.max(.01, akhir - xm)); SRC.push(s); };
     if (O.langkah !== 'mati') FILM.EV.forEach(e => { const J = e.o.jalan; if (!J || e.id === undefined) return; if (O.langkah === 'utama' && e.id !== 'arief') return; const v = J.L/Math.max(.1, J.t1 - J.t0), lari = /lari/.test(J.gaya || ''), gap = (lari ? .95 : .62)/v;
       for (let k = 0, ts = J.t0 + .12; ts < J.t1 - .05; k++, ts += gap) V(k % 2 ? 'Efek: Langkah B' : 'Efek: Langkah A', O.langkahVol*(O.langkah === 'semua' ? .55 : 1)*(.85 + .3*((k*37 % 10)/10)), MIX.sfxBus, ts, 0, .28, false); });
-    if (O.suasana) V(O.suasanaJenis, O.suasanaVol, MIX.sfxBus, 0, 0, P.TOTAL, true, 1.5, 1.5);
+    if (O.suasana){ if (O.suasanaAdegan) P.adegan.forEach(ad => { const n = O.suasanaAdegan[ad.id]; if (n) V(n, O.suasanaVol, MIX.sfxBus, ad.t0, 0, ad.t1 - ad.t0, true, 2, 2); }); else V(O.suasanaJenis, O.suasanaVol, MIX.sfxBus, 0, 0, P.TOTAL, true, 1.5, 1.5); }
     if (O.musik) P.adegan.forEach(ad => { const m = (O.mood || {})[ad.id] ?? (ad.id === 'gerbang' ? 'ceria' : ad.id === 'lapangan' ? 'semangat' : 'tenang'); if (!m) return; V('Musik: ' + m[0].toUpperCase() + m.slice(1), O.musikVol, MIX.musBus, ad.t0, 0, ad.t1 - ad.t0, true, 1.2, 1.2); }); }
   if (MIX.duck){ const bg = MIX.musBus.gain, bawah = MIX.mus*(miks().duckDalam ?? .32), sg = miks().duckSerang ?? .15, ls = miks().duckLepas ?? .45; FILM.LINES.filter(L => L.audio && L.t0 + L.dur > tp).forEach(L => { const a0 = Math.max(tp, L.t0 - .12);
     bg.setValueAtTime(MIX.mus, conv(a0 - .02)); bg.linearRampToValueAtTime(bawah, conv(a0 + sg)); bg.setValueAtTime(bawah, conv(L.t0 + L.dur)); bg.linearRampToValueAtTime(MIX.mus, conv(L.t0 + L.dur + ls)); }); }

@@ -36,7 +36,7 @@ function bangunFilm(P){
   });
   P.EV.forEach(e => {
     if (e.o.jalanSpec){ const J = e.o.jalanSpec; let L = 0; for (let i = 1; i < J.pts.length; i++) L += Math.hypot(J.pts[i][0] - J.pts[i-1][0], J.pts[i][1] - J.pts[i-1][1]);
-      const t1 = e.t + L/Math.max(.05, J.v); EV.push({...e, o:{jalan:{pts:J.pts, t0:e.t, t1, L, gaya:J.gaya || 'jalanransel'}}});
+      const t1 = e.t + L/Math.max(.05, J.v); EV.push({...e, o:{jalan:{pts:J.pts, t0:e.t, t1, L, gaya:J.gaya || 'jalanransel', ryAkhir:J.ryAkhir}}});
       EV.push({t:t1, id:e.id, o:{pos:J.pts[J.pts.length - 1], ry:J.ryAkhir, pose:null}, n:(e.n ?? 0) + .5}); }
     else EV.push(e); });
   EV.sort((a, b) => a.t - b.t || (a.n ?? 0) - (b.n ?? 0));
@@ -71,11 +71,23 @@ function bibirTingkat(L, t, g, G){
   const E = PUSTAKA[L.suara].env, i = Math.floor((tr + (L.off || 0) + (S.geser || 0))*24), v = Math.max(E[i] || 0, ((E[i-1] || 0) + (E[i+1] || 0))*.5), p = S.peka || 1;
   return {bicara:true, lvl:Math.min(S.maks, v < (g ? .09 : .14)/p ? 0 : v < .42/p ? 1 : 2)};
 }
+function jalanMulus(J){
+  if (J._w) return J._w;
+  let q = J.pts.map(a => [a[0], a[1]]);
+  for (let it = 0; it < 2 && q.length > 2; it++){ const n = [q[0]]; for (let i = 0; i < q.length - 1; i++){ const a = q[i], b = q[i+1]; n.push([a[0]*.75 + b[0]*.25, a[1]*.75 + b[1]*.25], [a[0]*.25 + b[0]*.75, a[1]*.25 + b[1]*.75]); } n.push(q[q.length - 1]); q = n; }
+  const c = [0]; for (let i = 1; i < q.length; i++) c.push(c[i-1] + Math.hypot(q[i][0] - q[i-1][0], q[i][1] - q[i-1][1]));
+  return J._w = {q, c, L:c[c.length - 1] || .001};
+}
+function jalanTitik(W, d){
+  const {q, c} = W; if (d <= 0) return q[0]; if (d >= W.L) return q[q.length - 1];
+  let lo = 1, hi = q.length - 1; while (lo < hi){ const m = (lo + hi) >> 1; if (c[m] >= d) hi = m; else lo = m + 1; }
+  const u = (d - c[lo-1])/Math.max(1e-6, c[lo] - c[lo-1]); return [q[lo-1][0] + (q[lo][0] - q[lo-1][0])*u, q[lo-1][1] + (q[lo][1] - q[lo-1][1])*u];
+}
 function filmTerapkan(t){
   const S = FILM.S, sc = (FILM.ADEGAN_WAKTU.find(a => t >= a[1] && t < a[2]) || FILM.ADEGAN_WAKTU[FILM.ADEGAN_WAKTU.length - 1])[0];
   const st = {};
   const ad = FILM.ADEGAN_WAKTU.find(a => a[0] === sc);
-  for (const e of FILM.EV){ if (e.sc !== sc || e.t > t + 1e-6) continue; const s = st[e.id] || (st[e.id] = {}); Object.assign(s, e.o); if ('pos' in e.o) delete s.jalan;
+  for (const e of FILM.EV){ if (e.sc !== sc || e.t > t + 1e-6) continue; const s = st[e.id] || (st[e.id] = {}); if ('ry' in e.o && e.o.ry !== undefined && s.ry !== undefined && !e.o.jalan && e.o.pose !== null){ s._rp = s.ry; s._rt = e.t; } else if (e.o.jalan || e.o.pose === null) s._rt = undefined; Object.assign(s, e.o); if ('pos' in e.o) delete s.jalan;
     if ('pose' in e.o || 'duduk' in e.o || 'jalan' in e.o || 'pos' in e.o) s._tp = e.o.jalan ? e.o.jalan.t0 : e.t; }
   if (FILM._sc !== sc){ FILM._sc = sc; people.forEach(p => { if (!p) return; const u = p.userData; u.from = null; u.snap = null; u.lastPs = undefined; }); }
   people.forEach((p, i) => { if (p){ p.visible = false; if (!st[CHARS[i].id]) p.userData._ada = false; } });
@@ -87,19 +99,23 @@ function filmTerapkan(t){
     p.visible = true; ud.sekolah = true;
     let x, z, y, ry = s.ry ?? ud.baseRy;
     if (s.jalan && t < s.jalan.t1){
-      const J = s.jalan, f = Math.max(0, (t - J.t0)/(J.t1 - J.t0))*J.L; let acc = 0;
-      for (let k = 1; k < J.pts.length; k++){ const a = J.pts[k-1], b = J.pts[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (acc + L >= f || k === J.pts.length - 1){ const u = Math.min(1, (f - acc)/L); x = a[0] + (b[0] - a[0])*u; z = a[1] + (b[1] - a[1])*u; ry = Math.atan2(b[0] - a[0], b[1] - a[1]); break; }
-        acc += L; }
+      const J = s.jalan, W = jalanMulus(J), T = J.t1 - J.t0, tau = Math.min(T, Math.max(0, t - J.t0)), r = Math.min(.55, T*.3), vp = 1/Math.max(.01, T - r);
+      const d = (tau < r ? vp*tau*tau/(2*r) : tau < T - r ? vp*(r/2 + tau - r) : 1 - vp*(T - tau)*(T - tau)/(2*r))*W.L, p0 = jalanTitik(W, d), pa = jalanTitik(W, Math.max(0, d - .02)), pb = jalanTitik(W, Math.min(W.L, d + .02));
+      x = p0[0]; z = p0[1]; ry = Math.atan2(pb[0] - pa[0], pb[1] - pa[1]);
+      const sudut = (a, b, k) => { let q = b - a; q = Math.atan2(Math.sin(q), Math.cos(q)); return a + q*k; }, sm = u => u*u*(3 - 2*u);
+      if (s.ry !== undefined && tau < .6) ry = sudut(s.ry, ry, sm(tau/.6));
+      if (J.ryAkhir !== undefined && T - tau < .7) ry = sudut(ry, J.ryAkhir, sm(1 - (T - tau)/.7));
     } else if (s.pos){ [x, z] = s.pos; y = s.pos[2]; }
     if (x === undefined) continue;
     if (y === undefined) y = s.duduk ? FILM.FLm : tanah(x, z);
-    if (!(s.jalan && t < s.jalan.t1) && ud._ry !== undefined && t - ud._tr > 0 && t - ud._tr < .25){ let d = ry - ud._ry; d = Math.atan2(Math.sin(d), Math.cos(d)); ry = ud._ry + d*Math.min(1, (t - ud._tr)*6); }
+    if (!(s.jalan && t < s.jalan.t1) && s._rt !== undefined && s._rp !== undefined){ const u = (t - s._rt)/.75; if (u < 1 && u >= 0){ let d = s.ry - s._rp; d = Math.atan2(Math.sin(d), Math.cos(d)); ry = s._rp + d*u*u*(3 - 2*u); } }
     ud._ry = ry; ud._tr = t;
     ud.base.set(x*S, y*S, z*S); ud.baseRy = ry;
     if (s.duduk){ ud.pose = 'duduk'; ud.kursiSek = true; } else { ud.kursiSek = false; if (s.pose) ud.pose = s.pose; else delete ud.pose; }
     if (s.jalan && t < s.jalan.t1) ud.pose = s.jalan.gaya;
     ud.propsTetap = (s.tas || (s.bp && s.bp.length)) ? [...(s.tas ? ['ransel'] : []), ...(s.bp || [])] : null; ud.filmT0 = s._tp ?? ad[1];
+    { const ne = s.expr || 'netral'; if (ud._exCur !== undefined && ud._exCur !== ne && Math.abs(t - (ud._exLt ?? t)) < .5){ ud._exPrev = ud._exCur; ud._exT = t; } ud._exCur = ne; ud._exLt = t;
+      const a = ud._exT !== undefined ? (t - ud._exT)/.4 : 1; ud.exMix = a >= 0 && a < 1 && ud._exPrev !== ne ? {from:ud._exPrev, a:a*a*(3 - 2*a)} : null; }
     ud.expr = s.expr || 'netral';
     ud.gzFilm = s.gz ? s.gz.slice() : null; ud.kepFilm = s.kp ? s.kp.slice() : null; ud.badanFilm = s.bd || 0;
     { const m = {...(s.mt || {}), ...(s.fx || {})}; ud.exMan = Object.keys(m).length ? m : null; }

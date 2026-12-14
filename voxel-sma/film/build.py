@@ -11,6 +11,22 @@ h=open(os.path.join(root,'gabung','index.html')).read()
 def R(a,b):
     global h; n=h.count(a); assert n==1,(a[:70],n); h=h.replace(a,b)
 rd=lambda n: open(os.path.join(d,n)).read()
+R("function setFaceExpr(F, ex, gz){\n  const key = gz ? gz[0] + ',' + gz[1] : '0,0';\n  if (F.ex !== ex){ drawFace(F.shut.image.getContext('2d'), F.v, ex, true); F.shut.needsUpdate = true; }\n  if (F.ex === ex && F.gk === key) return;\n  F.ex = ex; F.gk = key;\n  drawFace(F.open.image.getContext('2d'), F.v, ex, false, false, gz); F.open.needsUpdate = true;\n}",
+"""function setFaceExpr(F, ex, gz, mix){
+  const key = (gz ? gz[0] + ',' + gz[1] : '0,0') + (mix ? '|' + mix.from + Math.round(mix.a*8) : '');
+  if (F.ex !== ex){ drawFace(F.shut.image.getContext('2d'), F.v, ex, true); F.shut.needsUpdate = true; }
+  if (F.ex === ex && F.gk === key) return;
+  F.ex = ex; F.gk = key;
+  const cx = F.open.image.getContext('2d');
+  if (mix && mix.from !== ex){
+    const W = cx.canvas.width, H = cx.canvas.height, tmp = F._tmp || (F._tmp = document.createElement('canvas')); tmp.width = W; tmp.height = H; const tc = tmp.getContext('2d');
+    cx.setTransform(1,0,0,1,0,0); cx.clearRect(0, 0, W, H);
+    drawFace(tc, F.v, mix.from, false, false, gz); cx.globalAlpha = 1 - mix.a; cx.drawImage(tmp, 0, 0);
+    drawFace(tc, F.v, ex, false, false, gz); cx.globalAlpha = mix.a; cx.drawImage(tmp, 0, 0); cx.globalAlpha = 1;
+  } else drawFace(cx, F.v, ex, false, false, gz);
+  F.open.needsUpdate = true;
+}""")
+R("setFaceExpr(F, simOn(ud0) && ud0.sim?.talk ? talkEx(ex, t, ud0) : ex, eyesOpen ? gq : null);","setFaceExpr(F, simOn(ud0) && ud0.sim?.talk ? talkEx(ex, t, ud0) : ex, eyesOpen ? gq : null, ud0.exMix);")
 # mulut mengikuti suara; benda tetap (ransel); getaran gugup lebih halus; gerak mulai dari waktu kejadian
 R("setFaceExpr(F, simOn(ud0) && ud0.sim?.talk ? talkEx(ex, t, ud0) : ex,","setFaceExpr(F, (ud0.bicara || simOn(ud0) && ud0.sim?.talk) ? talkEx(ex, t, ud0) : ex,")
 R("  const lvl = gap ? 0 : s > .55 ? 2 : s > -.35 ? 1 : 0;", "  const lvl = ud.lvlFilm !== undefined ? ud.lvlFilm : gap ? 0 : s > .55 ? 2 : s > -.35 ? 1 : 0;")

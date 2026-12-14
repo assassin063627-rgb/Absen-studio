@@ -621,3 +621,11 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - `ed_f3.js` (+ `ed_a9j.js` untuk konstanta awal). Tombol **＋ Baru** (bilah atas, menu ⋯ di HP, dan bagian "Proyek dan episode" di tab Proyek): Proyek kosong atau Episode berikutnya (nomor, judul, lokasi awal, durasi, kartu judul). Pengaturan dibawa; dialog, kamera, aksi, suara dikosongkan; posisi awal tokoh dihitung dari keadaan di awal lokasi terpilih. Proyek lama disimpan sebagai versi, dapat diunduh, dan dapat diurungkan.
 - **Ukuran pratinjau** (tombol ⛶ atau F): Normal, Lebar (panel disembunyikan, timeline kecil), Penuh. Garis pemisah dapat diseret untuk lebar panel dan tinggi timeline; tersimpan.
 - **Mode Sederhana/Lengkap**: Sederhana menampilkan 9 tab utama (sisanya di "Lainnya"), melipat bagian panel selain yang pertama, dan menyembunyikan baris timeline kosong. Semua alat tetap ada. Setiap bagian panel dapat dilipat.
+
+## 23ad. Pengarahan Eps 1 (arahan sutradara) + mesin gerak lebih halus
+- `film/arahan_eps1.py` mengubah `proyek-eps1.json` dari `proyek-eps1.asli.json` (asli tetap disimpan). Jalankan ulang: `python3 film/arahan_eps1.py && python3 film/build.py editor --cepat`.
+- Gerbang: Arief berjalan di trotoar sambil tersenyum, berhenti, "Bismillah" (senyum); close-up tiap Arief/Pak Rama/Pak Bombom bicara; Pak Rama berhenti menulis hanya saat bicara; Arief curiga-acuh saat Pak Bombom bicara.
+- Lapangan: +5 dtk di awal (turun dari langit, lalu orbit kiri) sebelum Pak Budi bicara; seluruh siswa tertawa saat bercanda; Arief refleks menoleh saat disikut Rendy.
+- Kantin: Arief melihat kiri-kanan, masuk ke kedai sambil bicara, tetap di kedai sampai dua petugas kebersihan datang.
+- Mesin (`pemutar.js`): jalur jalan dihaluskan (Chaikin) + percepatan/perlambatan, arah badan mengikuti tangen jalur dan menyatu ke arah akhir; belok non-jalan dihaluskan deterministik (`rd` = lama belok, bawaan .75 dtk); ekspresi berpindah dengan crossfade 0,4 dtk (`setFaceExpr` di `build.py`).
+- Suara (`ed_a.js`, `ed_a9h.js`): bus dialog diberi high-shelf −5 dB + low-pass 9,5 kHz; `P.MIKS.dlg` .7, musik turun pelan saat dialog (duckDalam .05, serang .9 dtk, lepas 1,4 dtk); `otomatis.suasanaAdegan` memutar keramaian hanya di kantin, pelan (.16), tidak ikut diredam.
