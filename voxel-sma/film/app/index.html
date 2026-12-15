@@ -10210,7 +10210,7 @@ function titikJalur(xz){
 const gzMat = c => new THREE.MeshBasicMaterial({color:c, depthTest:false, transparent:true, opacity:.9});
 function perbaruiGizmo(){
   while (GIZ.children.length){ const o = GIZ.children.pop(); o.geometry?.dispose(); o.material?.dispose?.(); }
-  GIZ.visible = !ED.play && !ED.rec; if (!GIZ.visible) return;
+  GIZ.visible = !ED.play && !ED.rec && !_rekam; if (!GIZ.visible) return;
   const p = people[IDX[ED.tokoh]];
   if (p && p.visible){ const r = new THREE.Mesh(new THREE.RingGeometry(.42*SK, .52*SK, 40), gzMat(0xe8431e)); r.rotation.x = -Math.PI/2; r.position.set(p.userData.base.x, p.userData.base.y + .03*SK, p.userData.base.z); r.renderOrder = 99; GIZ.add(r); }
   const e = ED.pilihEv != null ? P.EV[ED.pilihEv] : null;
