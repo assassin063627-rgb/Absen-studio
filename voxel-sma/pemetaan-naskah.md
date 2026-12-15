@@ -649,3 +649,8 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Gerak baru `menyikutkiri` (cermin `menyikut`, disisipkan lewat build.py); Rendy menyikut Arief dengan tangan kiri.
 - Pak Rama sikap `siap` saat bicara (juga `pose` di baris dialognya, yang sebelumnya memaksa `menulis`).
 - Ringan: musik dipotong sesuai pemakaian (backsound 16 dtk, Between 60 dtk), keramaian mono 80 kbps (memori audio terurai jauh lebih kecil); kanvas crossfade ekspresi tidak dialokasikan ulang tiap gambar.
+
+## 23ah. Ekspor MP4 mulus (frame demi frame)
+- `film/ed_a9k.js`: `rekamMulus(E)` menggambar tiap frame (ED.t = mulai + i/fps → `gambar()` ke kanvas ukuran ekspor), menyandikan dengan WebCodecs `VideoEncoder` H.264 (High→Main→Baseline), suara dirender offline (`audioHDBuffer`) lalu `AudioEncoder` AAC (cadangan Opus), dan disusun jadi MP4 oleh `mp4Tulis` (ftyp+mdat+moov buatan sendiri, tanpa pustaka).
+- Tombol Rekam memakai cara ini bila browser mendukung; pilihan "Cara membuat video" di tab Ekspor (`P.EKSPOR.cara`: `mulus` / `waktunyata`).
+- Teruji: 3 dtk 640×360 → H.264 90 frame + Opus, didekode ffmpeg tanpa galat; penulis MP4 dengan AAC juga diuji (H.264 High + AAC LC terbaca).

@@ -167,6 +167,8 @@ function siapRender(W, H){ _rekamAsal = {pr:renderer.getPixelRatio()}; renderer.
   SEK.api.sun.shadow.mapSize.set(2048, 2048); if (SEK.api.sun.shadow.map){ SEK.api.sun.shadow.map.dispose(); SEK.api.sun.shadow.map = null; } }
 function pulihRender(){ renderer.setPixelRatio(_rekamAsal?.pr || 1); SEK.api.sun.shadow.mapSize.set(1024, 1024); if (SEK.api.sun.shadow.map){ SEK.api.sun.shadow.map.dispose(); SEK.api.sun.shadow.map = null; } resize(); pvKualitas(true); ED.kotor = true; }
 async function rekam(opsi){
+  if (ED.rec || _mulus) return;
+  if (!(opsi && (opsi.audioSaja || opsi.uji)) && ek().cara !== 'waktunyata' && mulusDidukung()){ if (await rekamMulus({...ek(), ...(opsi || {})}) !== false) return; }
   if (ED.rec) return; if (typeof MediaRecorder === 'undefined'){ toast('Browser ini tidak mendukung perekaman video. Coba Chrome atau Edge di laptop, atau kirim proyek ke Claude untuk dirender.', 6000); return; }
   const E = {...ek(), ...(opsi || {})}, {W, H} = ukuranEkspor(E), M = (opsi && opsi.audioSaja) ? pilihMimeAudio() : pilihMime(E); if (opsi && opsi.uji) ED.laju = 1; if (!M){ toast('Format video ini tidak didukung browser. Pilih WebM di pengaturan ekspor.', 5000); return; }
   if (E.format === 'mp4' && !M.persis && M.ext !== 'mp4'){ toast('Browser ini tidak bisa merekam MP4, jadi disimpan sebagai WebM.', 5000); }
