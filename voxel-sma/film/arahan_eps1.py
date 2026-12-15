@@ -202,5 +202,122 @@ for e in P['EV']:
 for L in P['LINES']:
     if L['id'] == 'rama' and 'pose' in L: L['pose'] = 'siap'
 P['rev'] = 'arahan-5'
+
+# ---- 10. revisi arahan-6: suara dialog baru, naskah revisi, ekspresi netral, pos satpam bergeser, close-up, adegan bakwan
+import shutil, math as _m
+SB = os.path.join(d, 'suara_baru'); SU = json.load(open(os.path.join(d, 'suara.json')))
+BARU = {'Pak_mariyadi_1': 'Pak_mariyadi'}
+for n in ['Arief_%d' % i for i in range(1, 8)] + ['Bu_dini_%d' % i for i in range(1, 5)] + ['Dhimas_1', 'Dhimas_2', 'Dhimas_3', 'Elsa_1', 'Pak_bombom_1', 'Pak_bombom_2',
+          'Pak_budi_1', 'Pak_budi_2', 'Pak_rama_1', 'Pak_rama_2', 'Pak_rama_3', 'Pak_sigit_1', 'Pak_sigit_2', 'Rahmat_1', 'Rahmat_2', 'Rahmat_3', 'Rendy_1', 'Rendy_2',
+          'Umi_1', 'Umi_2', 'Pak_mariyadi_1']:
+    tujuan = BARU.get(n, n); src = os.path.join(SB, n + '.mp3'); dst = os.path.join(d, 'suara', tujuan + '.mp3')
+    if os.path.exists(src): shutil.copy(src, dst)
+    x = array.array('f', subprocess.run(['ffmpeg', '-v', 'error', '-i', dst, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True).stdout)
+    fr = [_m.sqrt(sum(v*v for v in x[i:i+1000])/1000) for i in range(0, len(x) - 1000, 1000)]
+    mx = max(fr) or 1; SU[tujuan] = {'dur': round(len(x)/24000, 3), 'env': [round(f/mx, 2) for f in fr]}
+    _rms.pop(tujuan, None)
+json.dump(SU, open(os.path.join(d, 'suara.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+def ln_(nama, k=0): return [L for L in P['LINES'] if L.get('suara') == nama][k]
+# naskah revisi (teks subtitle)
+ln_('Arief_2')['teks'] = '(sopan, agak gugup) Saya Arief, Pak. Kelas X-2.'
+ln_('Pak_rama_1')['teks'] = 'Murid baru ya? Nama?'
+ln_('Pak_rama_2')['teks'] = 'Kelas X-2, paling ujung, belok kiri. Jangan lewat koridor belakang.'
+ln_('Arief_3')['teks'] = 'Emang kenapa, Pak?'
+ln_('Pak_rama_3')['teks'] = 'Lantai nya licin. Baru dipel.'
+ln_('Arief_4')['teks'] = 'Gue Arief.'
+ln_('Dhimas_1')['teks'] = '(nyengir) Ehh fitnah itu anjirr.'
+ln_('Rahmat_3')['teks'] = 'Heh! Itu punya gue!'
+ln_('Pak_mariyadi')['teks'] = '(berbisik ke Pak Sigit) Rutinitas pagi, ya.'
+ln_('Arief_5')['teks'] = 'Oh. Salam kenal.'
+ln_('Arief_7')['teks'] = 'Emang siapa, Bu?'
+ln_('Bu_dini_1')['teks'] = 'Anak baru ya, mau apa? Nasi uduk, gorengan, es teh?'
+# Pak Bombom: "Saya cuma bilang... toilet lama itu rusak" kini satu berkas
+b2 = ln_('Pak_bombom_2'); b3 = ln_('Pak_bombom_3')
+OLDEND = {id(b2): b3['t0'] + b3['dur']}
+b2['teks'] = '(menggumam, menunduk ke buburnya) Saya cuma bilang... toilet lama itu rusak.'; b2['pose'] = b3.get('pose'); b2['ex'] = 'netral'
+P['LINES'] = [L for L in P['LINES'] if L is not b3]
+# --- ekspresi: Arief, Pak Rama, Pak Bombom netral sepanjang animasi
+for L in P['LINES']:
+    if L['id'] in ('arief', 'rama', 'bombom'): L['ex'] = 'netral'
+for e in P['EV']:
+    if e['id'] in ('arief', 'rama', 'bombom') and 'expr' in e['o']: e['o']['expr'] = 'netral'
+for e in P['EV']:
+    if e['id'] in ('arief', 'rama', 'bombom') and e['o'].get('exk'): e['o'].pop('exk')
+for k in (0, 1):
+    L = ln_('Pak_bombom_1', 1) if k else b2
+    if k == 0: continue
+    E(L['t0'], 'arief', 'gerbang', expr='bingung'); E(r3(L['t0'] + L['dur']), 'arief', 'gerbang', expr='netral')
+E(b2['t0'], 'arief', 'gerbang', expr='bingung'); E(r3(OLDEND[id(b2)]), 'arief', 'gerbang', expr='netral')
+a4 = ln_('Arief_4')
+for e in P['EV']:
+    if e['id'] == 'arief' and e['sc'] == 'lapangan' and e['o'].get('expr') == 'netral' and abs(e['t'] - 91.109) < .01: e['o']['expr'] = 'kaget'
+E(92.5, 'arief', 'lapangan', expr='canggung'); E(r3(a4['t0'] + a4['dur']), 'arief', 'lapangan', expr='netral')
+# Rahmat marah saat Dhimas mengambil bakwan
+E(157.9, 'rahmat', 'kantin', expr='kesal')
+# --- pos satpam: geser ke rumput di dalam gerbang (area yang dilingkari)
+DX = -3.0
+for e in P['EV']:
+    if e['sc'] != 'gerbang': continue
+    o = e['o']
+    if e['id'] in ('rama', 'bombom'):
+        if 'pos' in o: o['pos'] = [r3(o['pos'][0] + DX), o['pos'][1]]
+        if 'jalanSpec' in o: o['jalanSpec']['pts'] = [[r3(a + DX), b] for a, b in o['jalanSpec']['pts']]
+    if e['id'] == 'arief' and 'jalanSpec' in o:
+        o['jalanSpec']['pts'] = [[r3(a + DX), b] if (abs(a - 8.75) < .01 and abs(b - 53.55) < .01) else [a, b] for a, b in o['jalanSpec']['pts']]
+def geserkam(a):
+    return [[r3(q[0] + DX), q[1], q[2]] if isinstance(q, list) and len(q) == 3 else q for q in a]
+for x in P['SHOTS']:
+    if x['sc'] == 'gerbang' and 13.0 <= x['t0'] < 57.0 and x['cam']['k'] == 'tetap': x['cam']['a'] = geserkam(x['cam']['a'])
+# --- close-up Dhimas (dua jari) lalu Rahmat (jempol) saat Rendy memperkenalkan
+r2 = ln_('Rendy_2'); fk = r2['dur']/SU['Rendy_2']['dur']
+tD, tR, tE = r3(r2['t0'] + 2.2*fk), r3(r2['t0'] + 4.85*fk), r3(r2['t0'] + r2['dur'] + .2)
+E(tD, 'dhimas', 'lapangan', pose='duajari', expr='tersenyum'); E(tR, 'dhimas', 'lapangan', pose=None)
+E(tR, 'rahmat', 'lapangan', pose='jempol', expr='senyumkecil'); E(r3(tE + 1.6), 'rahmat', 'lapangan', pose=None, expr='takut')
+SH3 = [x for x in P['SHOTS'] if not (x['sc'] == 'lapangan' and abs(x['t0'] - 96.744) < .01)]
+SH3 += [{'t0': 96.744, 't1': tD - .2, 'sc': 'lapangan', 'cam': {'k': 'tetap', 'a': [[0.3, 1.6, 9.4], [0.1, 1.45, 12.6], 42]}},
+        {'t0': r3(tD - .2), 't1': tR, 'sc': 'lapangan', 'cam': {'k': 'tetap', 'a': [[-0.1, 1.45, 10.3], [-1.15, 1.38, 12.6], 32]}},
+        {'t0': tR, 't1': 103.37, 'sc': 'lapangan', 'cam': {'k': 'tetap', 'a': [[-1.0, 1.55, 10.3], [-2.3, 1.42, 12.6], 32]}}]
+P['SHOTS'] = sorted(SH3, key=lambda x: x['t0'])
+# --- kantin: kamera ke piring bakwan saat Dhimas mengambil; saat Rahmat bicara keduanya terlihat
+SH4 = [x for x in P['SHOTS'] if not (x['sc'] == 'kantin' and 154.9 < x['t0'] < 160.4)]
+SH4 += [{'t0': 154.942, 't1': 158.142, 'sc': 'kantin', 'cam': {'k': 'tetap', 'a': [[44.3, 1.9, -15.4], [42.3, .85, -16.9], 30]}},
+        {'t0': 158.142, 't1': 160.301, 'sc': 'kantin', 'cam': {'k': 'tetap', 'a': [[44.4, 1.75, -14.1], [42.2, 1.15, -17.14], 34]}},
+        {'t0': 160.301, 't1': 162.651, 'sc': 'kantin', 'cam': {'k': 'samping', 'a': ['dhimas', 1.8, 1.1]}}]
+P['SHOTS'] = sorted(SH4, key=lambda x: x['t0'])
+# --- penyesuaian waktu mengikuti durasi suara baru (jeda antardialog dipertahankan)
+Ls = sorted(P['LINES'], key=lambda L: L['t0'])
+anc = []; pn = None
+for i, L in enumerate(Ls):
+    dl_old = (OLDEND[id(L)] - L['t0']) if id(L) in OLDEND else L['dur']
+    dl_new = SU[L['suara']]['dur'] if L.get('suara') else L['dur']
+    if i == 0: n0 = L['t0']
+    else:
+        P_ = Ls[i-1]; gap = max(.2, L['t0'] - (P_['t0'] + pold)); n0 = pn + pnew + gap
+    anc.append((L['t0'], r3(n0))); pn, pold, pnew = n0, dl_old, dl_new
+anc.append((1e9, 1e9 + anc[-1][1] - anc[-1][0]))
+def w(t):
+    if t <= anc[0][0]: return r3(t + anc[0][1] - anc[0][0])
+    for (a0, b0), (a1, b1) in zip(anc, anc[1:]):
+        if a0 <= t < a1: return r3(b0 + (t - a0)*(b1 - b0)/(a1 - a0)) if a1 < 1e8 else r3(t + b0 - a0)
+    return t
+for e in P['EV']: e['t'] = w(e['t'])
+for L in P['LINES']:
+    L['t0'] = w(L['t0'])
+    if L.get('suara'): L['dur'] = SU[L['suara']]['dur']
+for c in P['CARDS']: c['t0'] = w(c['t0']); c['t1'] = w(c['t1'])
+for T in P['TRACKS']: T['t'] = w(T['t'])
+for a in P['adegan']: a['t0'] = w(a['t0']); a['t1'] = w(a['t1'])
+for x in P['EXTRA']: x['t0'] = w(x['t0']); x['berhenti'] = [w(b) for b in x['berhenti']]
+for x in P['SHOTS']: x['t0'] = w(x['t0']); x['t1'] = w(x['t1'])
+P['TOTAL'] = w(P['TOTAL'])
+for T in P['TRACKS']:   # soundtrack disesuaikan dengan waktu baru
+    if T['nama'] == 'Backsound lapangan': T['durS'] = r3(ln_('Pak_budi_1')['t0'] + 1.2 - T['t']); T['fadeOut'] = 2.2
+    if T['nama'] == 'Keramaian gerbang': T['durS'] = r3(next(a for a in P['adegan'] if a['id'] == 'lapangan')['t0'] + .5)
+for L in P['LINES']:
+    if not L.get('suara'): continue
+    tgt = .07 if any(k in L['teks'] for k in ('berbisik', 'pelan')) else .1 if L['id'] == 'budi' else .088
+    L['vol'] = round(min(1.6, max(.3, tgt/rms(L['suara']))), 2)
+P['rev'] = 'arahan-6'
+P['EV'].sort(key=lambda e: (e['t'], e.get('n', 0)))
 json.dump(P, open(os.path.join(d, 'proyek-eps1.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(P['SHOTS']), len(P['EV']))

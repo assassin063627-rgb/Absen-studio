@@ -654,3 +654,17 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - `film/ed_a9k.js`: `rekamMulus(E)` menggambar tiap frame (ED.t = mulai + i/fps → `gambar()` ke kanvas ukuran ekspor), menyandikan dengan WebCodecs `VideoEncoder` H.264 (High→Main→Baseline), suara dirender offline (`audioHDBuffer`) lalu `AudioEncoder` AAC (cadangan Opus), dan disusun jadi MP4 oleh `mp4Tulis` (ftyp+mdat+moov buatan sendiri, tanpa pustaka).
 - Tombol Rekam memakai cara ini bila browser mendukung; pilihan "Cara membuat video" di tab Ekspor (`P.EKSPOR.cara`: `mulus` / `waktunyata`).
 - Teruji: 3 dtk 640×360 → H.264 90 frame + Opus, didekode ffmpeg tanpa galat; penulis MP4 dengan AAC juga diuji (H.264 High + AAC LC terbaca).
+
+## 23ai. Wajah baru: mulut lebih besar + mata berbeda per tokoh
+- `KM` (build.py) memperbesar semua mulut 1,9× (ekspresi lama `drawFace` dan 139 ekspresi `drawFX`); per tokoh bisa diatur lewat `wajah.mk`.
+- Gaya mata per tokoh (`GAYA_MATA`, `IRIS_TOKOH`): Arief standar, Rendy cerah, Rahmat bulat, Dhimas sipit, Elsa sayu, Umi lembut; warna iris berbeda.
+- Lembar ekspresi yang dipakai Eps 1: `film/out/Ekspresi-Eps1-utama.png`, `Ekspresi-Eps1-dewasa.png`.
+
+## 23aj. Revisi arahan-6 (naskah revisi + suara baru, 20+ berkas)
+- Suara baru dari `film/suara_baru/` disalin ke `film/suara/` (Pak_mariyadi_1 → Pak_mariyadi); amplop bibir (`suara.json`) dihitung ulang. Pak_bombom_2 kini satu berkas ("Saya cuma bilang... toilet lama itu rusak"), Pak_bombom_3 tidak dipakai. Pak_rama_4 ("Bombom! Anak baru...") tetap berkas lama.
+- Jeda antardialog dipertahankan; seluruh waktu (event, shot, kartu, track, adegan) digeser dengan peta waktu linear antar-dialog (`w()` di arahan_eps1.py). Total 187,35 dtk.
+- Ekspresi: Arief/Pak Rama/Pak Bombom netral sepanjang animasi; Arief bingung saat Bombom bicara, kaget (disenggol Rendy) lalu canggung sampai "Gue Arief". Bug: `talkEx('netral')` memakai `FX.tenang` (mata terpejam) saat bicara -> ditambah FX netral sendiri (build.py).
+- Pos satpam digeser −3 pada x ke rumput di dalam gerbang (area yang dilingkari), kamera gerbang `tetap` ikut digeser.
+- Gerak baru `duajari` (Dhimas) dan `jempol` (Rahmat) dengan `gripK`; close-up bergantian saat Rendy memperkenalkan.
+- Kantin: kamera ke piring saat Dhimas mengambil bakwan, lalu dua-shot saat Rahmat "Heh! Itu punya gue!" (Rahmat kesal).
+- Backsound lapangan dipendekkan agar memudar saat Pak Budi mulai; keramaian gerbang ikut adegan.
