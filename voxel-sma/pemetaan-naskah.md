@@ -637,3 +637,10 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Setelah "Mulai deh" disisipkan 0,6 dtk (durasi total 190,04).
 - Volume tiap dialog disamakan dari RMS bagian bicara (`L.vol`); bisik/pelan sedikit lebih pelan. Pembatas (limiter) di master; `pvVol` menyambung lewat `MIX.lim`.
 - `P.ANIM.kec`: Pak Budi .55 (gerak toa pelan), Pak Rama .7 (menulis santai).
+
+## 23af. Revisi arahan-4
+- Suara Pak Bombom "...toilet lama itu rusak" (baris 45) dan dua baris Dhimas sebelumnya bertanda `lanjut` sehingga tidak diputar; sekarang `lanjut:false`.
+- Pak Bombom makan: kepala dikunci (`o.kd`, diterapkan lewat `ud.kepDiam` di build.py/pemutar.js), ekspresi bergantian `puas` (mata terpejam menikmati) dan `santai` mengikuti siklus suapan.
+- Setelah "Dan jangan dekat toilet lama": 41,2 dtk shot dua orang Pak Rama–Pak Bombom; Pak Rama melangkah mendekat lalu menyikut (41,9); Bombom kaget lalu canggung.
+- Lapangan: Arief (ry 2,44) dan Rendy (ry 4,14) saling berhadapan; saat kenalan, Arief menoleh ke Umi (−0,70) dan Umi menghadap Arief (2,44).
+- Volume: keramaian gerbang .14, keramaian kantin .08, musik kantin .28.

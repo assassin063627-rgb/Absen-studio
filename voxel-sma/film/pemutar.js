@@ -117,7 +117,7 @@ function filmTerapkan(t){
     { const ne = s.expr || 'netral'; if (ud._exCur !== undefined && ud._exCur !== ne && Math.abs(t - (ud._exLt ?? t)) < .5){ ud._exPrev = ud._exCur; ud._exT = t; } ud._exCur = ne; ud._exLt = t;
       const a = ud._exT !== undefined ? (t - ud._exT)/.4 : 1; ud.exMix = a >= 0 && a < 1 && ud._exPrev !== ne ? {from:ud._exPrev, a:a*a*(3 - 2*a)} : null; }
     ud.expr = s.expr || 'netral';
-    ud.gzFilm = s.gz ? s.gz.slice() : null; ud.kepFilm = s.kp ? s.kp.slice() : null; ud.badanFilm = s.bd || 0;
+    ud.kepDiam = s.kd || null; ud.gzFilm = s.gz ? s.gz.slice() : null; ud.kepFilm = s.kp ? s.kp.slice() : null; ud.badanFilm = s.bd || 0;
     { const m = {...(s.mt || {}), ...(s.fx || {})}; ud.exMan = Object.keys(m).length ? m : null; }
     ud.jariFilm = s.jr || null;
     { const A = s.ang, o = {}; if (A){ if (A.aR){ o.shR = [-A.aR.d, A.aR.p, -A.aR.s]; o.elR = [-A.aR.t, 0, 0]; } if (A.aL){ o.shL = [-A.aL.d, -A.aL.p, A.aL.s]; o.elL = [-A.aL.t, 0, 0]; }

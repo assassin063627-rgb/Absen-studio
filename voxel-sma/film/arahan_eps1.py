@@ -149,5 +149,47 @@ for T in P['TRACKS']:
     if T['berkas'] == 'Efek_tawa_siswa': T['vol'] = 1.3
     if T['berkas'] == 'Efek_bel_sekolah': T['vol'] = .85
 P['rev'] = 'arahan-3'
+
+# ---- 8. revisi arahan-4
+for n in (45, 147, 199): line(n)['lanjut'] = False          # suara ikut diputar (sebelumnya dianggap lanjutan)
+for T in P['TRACKS']:
+    if T['nama'] == 'Keramaian gerbang': T['vol'] = .14
+    if T['nama'] == 'Keramaian kantin': T['vol'] = .08
+    if T['berkas'] == 'Musik_between_the_shelves': T['vol'] = .28
+# Arief & Rendy saling berhadapan (Rendy di kanan Arief, x lebih besar)
+for e in P['EV']:
+    if e['sc'] != 'lapangan': continue
+    o = e['o']
+    if e['id'] == 'arief' and abs(e['t'] - 91.2) < .01: o['ry'] = 2.44
+    if e['id'] == 'rendy' and abs(e['t'] - 92.609) < .01: o['ry'] = 4.14
+    if e['id'] == 'arief' and abs(e["t"] - 125.177) < .02: o['ry'] = -0.70   # menoleh ke Umi (belakang kiri)
+    if e['id'] == 'umi' and abs(e["t"] - 125.177) < .02: o['ry'] = 2.44      # Umi menghadap Arief
+# Pak Bombom makan: kepala diam, menikmati (mata terpejam saat suapan masuk, terbuka di sela)
+hapus(lambda e: e['id'] == 'bombom' and e['sc'] == 'gerbang' and abs(e['t'] - 54.614) < .01)
+E(0, 'bombom', 'gerbang', kd=[.16, 0])
+E(54.614, 'bombom', 'gerbang', pose='makanbubur')
+bicara = [(0.3, 3.4), (38.2, 41.3), (41.6, 43.8), (48.3, 52.8)]
+for tb, ta, tz in [(0, 0, 50.9), (54.614, 54.614, 62.6)]:
+    k = 0
+    while True:
+        c0 = tb + k*4.4; k += 1
+        if c0 > tz: break
+        for a, ex in [(0, 'santai'), (.5, 'puas'), (1.4, 'santai'), (3.45, 'puas'), (4.15, 'santai')]:
+            t = round(c0 + a, 3)
+            if ta <= t < tz and not any(x <= t < y for x, y in bicara): E(t, 'bombom', 'gerbang', expr=ex)
+E(41.6, 'bombom', 'gerbang', expr='kaget'); E(43.0, 'bombom', 'gerbang', expr='canggung')
+# setelah "Dan jangan dekat toilet lama": langsung shot ke mereka, Pak Rama menyikut Pak Bombom
+for e in P['EV']:
+    if e['id'] == 'rama' and e['sc'] == 'gerbang' and abs(e['t'] - 43.213) < .01: e['t'] = 41.9; e['o'] = {'pose': 'menyikut', 'expr': 'kesal', 'ry': 2.77, 'rd': .5}
+hapus(lambda e: e['id'] == 'rama' and e['sc'] == 'gerbang' and abs(e['t'] - 38.25) < .01)
+E(38.25, 'rama', 'gerbang', pose='menulis')
+E(41.25, 'rama', 'gerbang', jalanSpec={'pts': [[10.1, 53.5], [10.55, 53.45]], 'v': .7, 'ryAkhir': 2.77, 'gaya': 'jalan'})
+SH2 = [x for x in P['SHOTS'] if not (x['sc'] == 'gerbang' and 39.8 < x['t0'] < 45)]
+for x in SH2:
+    if x['sc'] == 'gerbang' and abs(x['t0'] - 38.344) < .01: x['t1'] = 40.0
+SH2 += [{'t0': 40.0, 't1': 41.2, 'sc': 'gerbang', 'cam': {'k': 'tetap', 'a': AC_}},
+        {'t0': 41.2, 't1': 45.013, 'sc': 'gerbang', 'cam': {'k': 'tetap', 'a': [[9.3, 1.55, 51.0], [10.85, 1.3, 53.4], 36, [9.5, 1.55, 51.3], [10.85, 1.3, 53.4]]}}]
+P['SHOTS'] = sorted(SH2, key=lambda x: x['t0'])
+P['rev'] = 'arahan-4'
 json.dump(P, open(os.path.join(d, 'proyek-eps1.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(P['SHOTS']), len(P['EV']))
