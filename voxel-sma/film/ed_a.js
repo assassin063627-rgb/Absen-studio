@@ -17,10 +17,10 @@ const DAFTAR_GERAK = MOTL.map(x => [x[0], x[1]]);
 const GAYA_JALAN = MOTL.filter(x => /^jalan|^lari/.test(x[0])).map(x => [x[0], x[1]]);
 
 // ---------- pustaka suara (bawaan + unggahan) ----------
-const BAWAAN = ['Arief_1','Arief_2','Arief_3','Arief_4','Arief_5','Arief_6','Arief_7','Bu_dini_1','Bu_dini_2','Bu_dini_3','Bu_dini_4','Dhimas_1','Elsa_1','Pak_bombom_1','Pak_bombom_2','Pak_budi_1','Pak_budi_2','Pak_mariyadi','Pak_rama_1','Pak_rama_2','Pak_rama_3','Pak_rama_4','Pak_sigit_1','Pak_sigit_2','Rahmat_1','Rahmat_2','Rahmat_3','Rendy_1','Rendy_2','Umi_1','Umi_2'];
+const BAWAAN = ['Arief_1','Arief_2','Arief_3','Arief_4','Arief_5','Arief_6','Arief_7','Bu_dini_1','Bu_dini_2','Bu_dini_3','Bu_dini_4','Dhimas_1','Dhimas_2','Dhimas_3','Elsa_1','Pak_bombom_1','Pak_bombom_2','Pak_bombom_3','Pak_budi_1','Pak_budi_2','Pak_mariyadi','Pak_rama_1','Pak_rama_2','Pak_rama_3','Pak_rama_4','Pak_sigit_1','Pak_sigit_2','Rahmat_1','Rahmat_2','Rahmat_3','Rendy_1','Rendy_2','Umi_1','Umi_2','Efek_tawa_siswa','Efek_bel_sekolah','Suasana_halaman_sekolah','Musik_backsound','Musik_between_the_shelves'];
 let AC = null;
 function ac(){ if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); const g = AC.createGain(), d = AC.createGain(), m = AC.createGain(), dest = AC.createMediaStreamDestination();
-  { const hs = AC.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -5; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = .5; d.connect(hs); hs.connect(lp); lp.connect(g); } m.connect(g); g.connect(AC.destination); g.connect(dest); const sf = AC.createGain(); sf.connect(g); MIX.sfxBus = sf; MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.dest = dest; } return AC; }
+  { const hs = AC.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -5; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = .5; d.connect(hs); hs.connect(lp); lp.connect(g); } m.connect(g); { const lim = AC.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25; g.connect(lim); lim.connect(AC.destination); lim.connect(dest); MIX.lim = lim; } const sf = AC.createGain(); sf.connect(g); MIX.sfxBus = sf; MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.dest = dest; } return AC; }
 function hitungEnv(b){ const d = b.getChannelData(0), w = Math.round(b.sampleRate/24), n = Math.ceil(d.length/w), e = new Array(n); let mx = 1e-9;
   for (let i = 0; i < n; i++){ let s = 0, k = 0; for (let j = i*w; j < Math.min(d.length, (i + 1)*w); j++){ s += d[j]*d[j]; k++; } e[i] = Math.sqrt(s/Math.max(1, k)); if (e[i] > mx) mx = e[i]; }
   return e.map(v => +(v/mx).toFixed(2)); }
@@ -53,6 +53,11 @@ function ulangi(){ if (ED.kunci || !ED.redo.length) return; ED.undo.push(JSON.st
 function simpanOtomatis(){ try { if (localStorage.getItem('studio-absen/oto') === '0') return; localStorage.setItem(KUNCI, JSON.stringify(P)); ED.simpanAt = Date.now(); } catch (e){} }
 function muatAwal(){ let s = null; try { s = localStorage.getItem(KUNCI); } catch (e){}
   try { P = s ? JSON.parse(s) : JSON.parse(JSON.stringify(PROYEK_BAWAAN)); if (!P.EV || !P.SHOTS) throw 0; } catch (e){ P = JSON.parse(JSON.stringify(PROYEK_BAWAAN)); }
+  // proyek bawaan diperbarui (arahan baru): simpanan lama Eps 1 disimpan ke Versi lalu diganti
+  if (s && PROYEK_BAWAAN.rev && P.rev !== PROYEK_BAWAAN.rev && P.judul === PROYEK_BAWAAN.judul){
+    try { const d = JSON.parse(localStorage.getItem('studio-absen/versi') || '[]'); d.unshift({nama:'Sebelum pembaruan ' + PROYEK_BAWAAN.rev, waktu:Date.now(), data:s}); localStorage.setItem('studio-absen/versi', JSON.stringify(d.slice(0, 12))); } catch (e){}
+    P = JSON.parse(JSON.stringify(PROYEK_BAWAAN)); try { localStorage.setItem(KUNCI, JSON.stringify(P)); } catch (e){}
+    setTimeout(() => { try { toast('Eps 1 diperbarui ke arahan terbaru. Proyek lamamu tersimpan di Proyek › Versi.'); } catch (e){} }, 2500); }
   P.TRACKS = P.TRACKS || []; P.LOOK = P.LOOK || []; P.CUACA = P.CUACA || []; P.LENSA = P.LENSA || []; P.BENDA = P.BENDA || []; P.POSE = P.POSE || []; P.BIBIR = P.BIBIR || {}; P.WAJAH = P.WAJAH || {}; P.WAJAHSIMPAN = P.WAJAHSIMPAN || []; P.ANIM = P.ANIM || {}; P.KURVA = P.KURVA || []; P.otomatis = {...OTO_DEF(), ...(P.otomatis || {})}; P.kredit = P.kredit || {teks:'ckr.gondang', dur:3}; if (P.watermark == null) P.watermark = 'ckr.gondang'; }
 function nomorBaru(){ return Math.max(0, ...P.EV.map(e => e.n || 0), ...P.LINES.map(l => l.n || 0)) + 1; }
 function adegAt(t){ return P.adegan.find(a => t >= a.t0 && t < a.t1) || P.adegan[P.adegan.length - 1]; }

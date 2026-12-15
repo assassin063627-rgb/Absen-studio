@@ -629,3 +629,11 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Kantin: Arief melihat kiri-kanan, masuk ke kedai sambil bicara, tetap di kedai sampai dua petugas kebersihan datang.
 - Mesin (`pemutar.js`): jalur jalan dihaluskan (Chaikin) + percepatan/perlambatan, arah badan mengikuti tangen jalur dan menyatu ke arah akhir; belok non-jalan dihaluskan deterministik (`rd` = lama belok, bawaan .75 dtk); ekspresi berpindah dengan crossfade 0,4 dtk (`setFaceExpr` di `build.py`).
 - Suara (`ed_a.js`, `ed_a9h.js`): bus dialog diberi high-shelf −5 dB + low-pass 9,5 kHz; `P.MIKS.dlg` .7, musik turun pelan saat dialog (duckDalam .05, serang .9 dtk, lepas 1,4 dtk); `otomatis.suasanaAdegan` memutar keramaian hanya di kantin, pelan (.16), tidak ikut diredam.
+
+## 23ae. Pembaruan arahan-3: proyek bawaan menggantikan simpanan lama, suara & musik baru
+- Penyebab "semua sama": editor memuat simpanan localStorage, bukan proyek bawaan. Sekarang `P.rev` dibandingkan dengan `PROYEK_BAWAAN.rev` (`ed_a.js` `muatAwal`); kalau judul sama tapi rev beda, simpanan lama dipindah ke Proyek › Versi ("Sebelum pembaruan arahan-3") lalu diganti.
+- Suara baru di `film/suara/`: Dhimas_2 ("Mulai deh"), Dhimas_3 ("Ikhlas itu pahala"), Pak_bombom_3 ("...toilet lama itu rusak"), Efek_tawa_siswa, Efek_bel_sekolah, Suasana_halaman_sekolah, Musik_backsound, Musik_between_the_shelves (musik di-encode ulang 128 kbps).
+- Trek (`P.TRACKS`): keramaian halaman 0–62,6; bel 53,1; backsound 62,6–75 (dari atas lapangan sampai Pak Budi bicara); tawa siswa 83,25; Between the Shelves seluruh kantin; keramaian kantin pelan.
+- Setelah "Mulai deh" disisipkan 0,6 dtk (durasi total 190,04).
+- Volume tiap dialog disamakan dari RMS bagian bicara (`L.vol`); bisik/pelan sedikit lebih pelan. Pembatas (limiter) di master; `pvVol` menyambung lewat `MIX.lim`.
+- `P.ANIM.kec`: Pak Budi .55 (gerak toa pelan), Pak Rama .7 (menulis santai).

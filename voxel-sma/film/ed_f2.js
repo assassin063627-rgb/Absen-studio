@@ -7,7 +7,7 @@ function pvKualitas(paksa){ if (typeof renderer === 'undefined' || (!paksa && ty
   try { renderer.setPixelRatio(pvRatio()); if (!paksa) resize();
     const sun = SEK.api.sun, m = S.bayangan; if (m === 0){ sun.castShadow = false; } else { sun.castShadow = true; if (sun.shadow.mapSize.x !== m){ sun.shadow.mapSize.set(m, m); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } } }
   } catch (e){ console.error(e); } ED.kotor = true; }
-function pvVol(){ if (!MIX.master || typeof AC === 'undefined' || !AC) return; const S = pvS(); if (!PV._g){ try { MIX.master.disconnect(AC.destination); } catch (e){} PV._g = AC.createGain(); MIX.master.connect(PV._g); PV._g.connect(AC.destination); } PV._g.gain.value = S.bisu ? 0 : S.vol; }
+function pvVol(){ if (!MIX.master || typeof AC === 'undefined' || !AC || (typeof OfflineAudioContext !== 'undefined' && AC instanceof OfflineAudioContext)) return; const S = pvS(); if (!PV._g){ const ujung = MIX.lim || MIX.master; try { ujung.disconnect(AC.destination); } catch (e){} PV._g = AC.createGain(); ujung.connect(PV._g); PV._g.connect(AC.destination); } PV._g.gain.value = S.bisu ? 0 : S.vol; }
 // ---- hook dari tick ----
 function pvBolehGambar(){ const n = performance.now(); if (n - PV._w >= 1000){ PV._fps = PV._n; PV._n = 0; PV._w = n; } const f = pvS().fps; if (f && ED.play && !(typeof _rekam !== 'undefined' && _rekam) && n - PV._t < 1000/f - 3) return false; PV._t = n; PV._n++; return true; }
 function pvUlang(a){ hentikanAudio(); ED.tp0 = a; ED.j0 = jam(); ED.t = a; ED.kotor = true; if ((ED.laju || 1) === 1) mulaiAudio(Math.max(0, a)); }

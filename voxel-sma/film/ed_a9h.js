@@ -45,7 +45,7 @@ function bingkaiHD(t){
 // ---- audio offline ----
 async function audioHDBuffer(t0, t1, sr){
   ac(); sr = sr || 48000; const dur = t1 - t0, oc = new OfflineAudioContext(2, Math.ceil((dur + .2)*sr), sr), simpan = {a:AC, d:MIX.dlgBus, m:MIX.musBus, s:MIX.sfxBus, g:MIX.master, x:MIX.dest};
-  hentikanAudio(); AC = oc; const g = oc.createGain(), d = oc.createGain(), m = oc.createGain(), sf = oc.createGain(); { const hs = oc.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -5; const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = .5; d.connect(hs); hs.connect(lp); lp.connect(g); } m.connect(g); sf.connect(g); g.connect(oc.destination); MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.sfxBus = sf;
+  hentikanAudio(); AC = oc; const g = oc.createGain(), d = oc.createGain(), m = oc.createGain(), sf = oc.createGain(); { const hs = oc.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 3200; hs.gain.value = -5; const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9500; lp.Q.value = .5; d.connect(hs); hs.connect(lp); lp.connect(g); } m.connect(g); sf.connect(g); { const lim = oc.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25; g.connect(lim); lim.connect(oc.destination); } MIX.master = g; MIX.dlgBus = d; MIX.musBus = m; MIX.sfxBus = sf;
   let buf; try { mulaiAudio(t0); buf = await oc.startRendering(); } finally { SRC = []; AC = simpan.a; MIX.dlgBus = simpan.d; MIX.musBus = simpan.m; MIX.sfxBus = simpan.s; MIX.master = simpan.g; MIX.dest = simpan.x; }
   return buf;
 }

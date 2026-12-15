@@ -103,6 +103,51 @@ for e in P['EV']:
 P['EV'].sort(key=lambda e: (e['t'], e.get('n', 0)))
 # ---- 5. suara: dialog lebih lembut, musik turun pelan saat dialog, keramaian kantin tetap tapi lebih kecil
 P['MIKS'] = {'master': 1, 'dlg': .7, 'mus': .8, 'sfx': 1, 'duck': True, 'duckDalam': .05, 'duckSerang': .9, 'duckLepas': 1.4}
-P['otomatis'] = {'langkah': 'mati', 'langkahVol': .6, 'suasana': True, 'suasanaJenis': 'Suasana: Keramaian', 'suasanaAdegan': {'kantin': 'Suasana: Keramaian'}, 'suasanaVol': .16, 'musik': False, 'musikVol': .4, 'mood': {}}
+P['otomatis'] = {'langkah': 'mati', 'langkahVol': .6, 'suasana': False, 'suasanaJenis': 'Suasana: Keramaian', 'suasanaAdegan': {'kantin': 'Suasana: Keramaian'}, 'suasanaVol': .16, 'musik': False, 'musikVol': .4, 'mood': {}}
+
+# ---- 6. suara dialog yang kurang, efek, musik (rev arahan-3)
+line(45)['suara'] = 'Pak_bombom_3'; line(45)['off'] = 0; line(45)['dur'] = 1.724
+line(147)['suara'] = 'Dhimas_2'; line(147)['off'] = 0; line(147)['dur'] = 2.194
+line(199)['suara'] = 'Dhimas_3'; line(199)['off'] = 0; line(199)['dur'] = 1.959
+P['TRACKS'] = [
+  {'nama': 'Keramaian gerbang', 'berkas': 'Suasana_halaman_sekolah', 't': 0, 'vol': .22, 'fadeIn': 1.5, 'fadeOut': 2.5, 'off': 0, 'loop': True, 'durS': 62.6, 'jenis': 'sfx'},
+  {'nama': 'Bel sekolah', 'berkas': 'Efek_bel_sekolah', 't': 53.1, 'vol': .55, 'fadeIn': 0, 'fadeOut': .6, 'off': 0, 'loop': False, 'jenis': 'sfx'},
+  {'nama': 'Backsound lapangan', 'berkas': 'Musik_backsound', 't': 62.614, 'vol': .75, 'fadeIn': 2, 'fadeOut': 2.5, 'off': 0, 'loop': False, 'durS': 12.5, 'jenis': 'musik'},
+  {'nama': 'Tawa siswa', 'berkas': 'Efek_tawa_siswa', 't': 83.25, 'vol': .5, 'fadeIn': .1, 'fadeOut': 1.2, 'off': 0, 'loop': False, 'jenis': 'sfx'},
+  {'nama': 'Between the shelves (kantin)', 'berkas': 'Musik_between_the_shelves', 't': 131.69, 'vol': .7, 'fadeIn': 2.5, 'fadeOut': 3, 'off': 0, 'loop': True, 'durS': 57.75, 'jenis': 'musik'},
+  {'nama': 'Keramaian kantin', 'berkas': 'Suasana_halaman_sekolah', 't': 131.69, 'vol': .13, 'fadeIn': 2, 'fadeOut': 2.5, 'off': 10, 'loop': True, 'durS': 57.75, 'jenis': 'sfx'},
+]
+P['ANIM'] = {'kec': {'budi': .55, 'rama': .7}, 'kecAll': 1, 'peralihan': 1.25}
+# 'Mulai deh' lebih panjang dari celahnya: sisipkan .6 dtk sebelum Rahmat menyahut
+def geser(T0, DT):
+    g = lambda v: round(v + DT, 3) if v >= T0 - 1e-6 else v
+    for e in P['EV']: e['t'] = g(e['t'])
+    for L in P['LINES']: L['t0'] = g(L['t0'])
+    for c in P['CARDS']: c['t0'] = g(c['t0']); c['t1'] = g(c['t1'])
+    for T in P['TRACKS']: T['t'] = g(T['t'])
+    for a in P['adegan']: a['t0'] = g(a['t0']); a['t1'] = g(a['t1'])
+    for x in P['SHOTS']:
+        if x['t0'] >= T0 - 1e-6: x['t0'] = round(x['t0'] + DT, 3)
+        if x['t1'] > T0 + 1e-6: x['t1'] = round(x['t1'] + DT, 3)
+    P['TOTAL'] = round(P['TOTAL'] + DT, 3)
+geser(111.0, .6)
+
+# ---- 7. samakan kekerasan suara tiap dialog (RMS bagian bicara), yang berbisik/pelan sedikit lebih pelan
+import subprocess, array, math
+_rms = {}
+def rms(n):
+    if n not in _rms:
+        x = array.array('f', subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(d, 'suara', n + '.mp3'), '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], capture_output=True).stdout)
+        fr = [math.sqrt(sum(v*v for v in x[i:i+400])/400) for i in range(0, len(x) - 400, 400)]
+        act = [f for f in fr if f > max(fr)*.15]; _rms[n] = math.sqrt(sum(f*f for f in act)/len(act))
+    return _rms[n]
+for L in P['LINES']:
+    if not L.get('suara'): continue
+    tgt = .07 if any(k in L['teks'] for k in ('berbisik', 'pelan')) else .1 if L['id'] == 'budi' else .088
+    L['vol'] = round(min(1.6, max(.3, tgt/rms(L['suara']))), 2)
+for T in P['TRACKS']:
+    if T['berkas'] == 'Efek_tawa_siswa': T['vol'] = 1.3
+    if T['berkas'] == 'Efek_bel_sekolah': T['vol'] = .85
+P['rev'] = 'arahan-3'
 json.dump(P, open(os.path.join(d, 'proyek-eps1.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(P['SHOTS']), len(P['EV']))
