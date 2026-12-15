@@ -11,6 +11,7 @@ h=open(os.path.join(root,'gabung','index.html')).read()
 def R(a,b):
     global h; n=h.count(a); assert n==1,(a[:70],n); h=h.replace(a,b)
 rd=lambda n: open(os.path.join(d,n)).read()
+R("  ['menyikut','Menyikut teman','gs',{dur:1.8, ex:'jahil', exk:[[0,'jahil'],[.5,'bercanda']], keys:[[0,{aR:[-.15,0,-.25,-1.75,0], hd:[0,-.35,0], sp:[0,.12,0]}],[.16,{aR:[.25,0,-1.25,-1.95,0], hd:[0,-.4,.05], sp:[0,-.25,-.12], y:-.2}],[.32,{aR:[-.15,0,-.25,-1.75,0], hd:[0,-.35,0], sp:[0,.12,0]}],[.48,{aR:[.25,0,-1.25,-1.95,0], hd:[0,-.4,.05], sp:[0,-.25,-.12], y:-.2}],[.66,{aR:[-.15,0,-.25,-1.75,0], hd:[.05,-.25,.06], sp:[0,.05,0]}]]}],\n","  ['menyikut','Menyikut teman','gs',{dur:1.8, ex:'jahil', exk:[[0,'jahil'],[.5,'bercanda']], keys:[[0,{aR:[-.15,0,-.25,-1.75,0], hd:[0,-.35,0], sp:[0,.12,0]}],[.16,{aR:[.25,0,-1.25,-1.95,0], hd:[0,-.4,.05], sp:[0,-.25,-.12], y:-.2}],[.32,{aR:[-.15,0,-.25,-1.75,0], hd:[0,-.35,0], sp:[0,.12,0]}],[.48,{aR:[.25,0,-1.25,-1.95,0], hd:[0,-.4,.05], sp:[0,-.25,-.12], y:-.2}],[.66,{aR:[-.15,0,-.25,-1.75,0], hd:[.05,-.25,.06], sp:[0,.05,0]}]]}],\n  ['menyikutkiri','Menyikut teman (tangan kiri)','gs',{dur:1.8, ex:'jahil', exk:[[0,'jahil'],[.5,'bercanda']], keys:[[0,{aL:[-.15,0,-.25,-1.75,0], hd:[0,.35,0], sp:[0,-.12,0]}],[.16,{aL:[.25,0,-1.25,-1.95,0], hd:[0,.4,-.05], sp:[0,.25,.12], y:-.2}],[.32,{aL:[-.15,0,-.25,-1.75,0], hd:[0,.35,0], sp:[0,-.12,0]}],[.48,{aL:[.25,0,-1.25,-1.95,0], hd:[0,.4,-.05], sp:[0,.25,.12], y:-.2}],[.66,{aL:[-.15,0,-.25,-1.75,0], hd:[.05,.25,-.06], sp:[0,-.05,0]}]]}],\n")
 R("function setFaceExpr(F, ex, gz){\n  const key = gz ? gz[0] + ',' + gz[1] : '0,0';\n  if (F.ex !== ex){ drawFace(F.shut.image.getContext('2d'), F.v, ex, true); F.shut.needsUpdate = true; }\n  if (F.ex === ex && F.gk === key) return;\n  F.ex = ex; F.gk = key;\n  drawFace(F.open.image.getContext('2d'), F.v, ex, false, false, gz); F.open.needsUpdate = true;\n}",
 """function setFaceExpr(F, ex, gz, mix){
   const key = (gz ? gz[0] + ',' + gz[1] : '0,0') + (mix ? '|' + mix.from + Math.round(mix.a*8) : '');
@@ -19,7 +20,7 @@ R("function setFaceExpr(F, ex, gz){\n  const key = gz ? gz[0] + ',' + gz[1] : '0
   F.ex = ex; F.gk = key;
   const cx = F.open.image.getContext('2d');
   if (mix && mix.from !== ex){
-    const W = cx.canvas.width, H = cx.canvas.height, tmp = F._tmp || (F._tmp = document.createElement('canvas')); tmp.width = W; tmp.height = H; const tc = tmp.getContext('2d');
+    const W = cx.canvas.width, H = cx.canvas.height, tmp = F._tmp || (F._tmp = document.createElement('canvas')); if (tmp.width !== W) tmp.width = W; if (tmp.height !== H) tmp.height = H; const tc = tmp.getContext('2d');
     cx.setTransform(1,0,0,1,0,0); cx.clearRect(0, 0, W, H);
     drawFace(tc, F.v, mix.from, false, false, gz); cx.globalAlpha = 1 - mix.a; cx.drawImage(tmp, 0, 0);
     drawFace(tc, F.v, ex, false, false, gz); cx.globalAlpha = mix.a; cx.drawImage(tmp, 0, 0); cx.globalAlpha = 1;

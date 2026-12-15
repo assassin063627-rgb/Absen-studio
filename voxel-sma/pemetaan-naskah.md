@@ -644,3 +644,8 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Setelah "Dan jangan dekat toilet lama": 41,2 dtk shot dua orang Pak Rama–Pak Bombom; Pak Rama melangkah mendekat lalu menyikut (41,9); Bombom kaget lalu canggung.
 - Lapangan: Arief (ry 2,44) dan Rendy (ry 4,14) saling berhadapan; saat kenalan, Arief menoleh ke Umi (−0,70) dan Umi menghadap Arief (2,44).
 - Volume: keramaian gerbang .14, keramaian kantin .08, musik kantin .28.
+
+## 23ag. Revisi arahan-5 + pemutaran lebih ringan
+- Gerak baru `menyikutkiri` (cermin `menyikut`, disisipkan lewat build.py); Rendy menyikut Arief dengan tangan kiri.
+- Pak Rama sikap `siap` saat bicara (juga `pose` di baris dialognya, yang sebelumnya memaksa `menulis`).
+- Ringan: musik dipotong sesuai pemakaian (backsound 16 dtk, Between 60 dtk), keramaian mono 80 kbps (memori audio terurai jauh lebih kecil); kanvas crossfade ekspresi tidak dialokasikan ulang tiap gambar.

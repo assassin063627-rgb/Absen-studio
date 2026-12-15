@@ -191,5 +191,16 @@ SH2 += [{'t0': 40.0, 't1': 41.2, 'sc': 'gerbang', 'cam': {'k': 'tetap', 'a': AC_
         {'t0': 41.2, 't1': 45.013, 'sc': 'gerbang', 'cam': {'k': 'tetap', 'a': [[9.3, 1.55, 51.0], [10.85, 1.3, 53.4], 36, [9.5, 1.55, 51.3], [10.85, 1.3, 53.4]]}}]
 P['SHOTS'] = sorted(SH2, key=lambda x: x['t0'])
 P['rev'] = 'arahan-4'
+
+# ---- 9. revisi arahan-5: Rendy menyikut dengan tangan kiri (Arief di sisi kirinya); Pak Rama sikap siap saat bicara
+for e in P['EV']:
+    if e['id'] == 'rendy' and e['sc'] == 'lapangan' and e['o'].get('pose') == 'menyikut': e['o']['pose'] = 'menyikutkiri'
+    if e['id'] == 'rama' and e['sc'] == 'gerbang' and e['o'].get('pose', 1) is None and 25 < e['t'] < 40: e['o']['pose'] = 'siap'
+E(44.6, 'rama', 'gerbang', pose='siap')
+for e in P['EV']:
+    if e['id'] == 'rama' and e['o'].get('pose') == 'siap' and e['t'] < 40: e['t'] = round(e['t'] - .55, 3)
+for L in P['LINES']:
+    if L['id'] == 'rama' and 'pose' in L: L['pose'] = 'siap'
+P['rev'] = 'arahan-5'
 json.dump(P, open(os.path.join(d, 'proyek-eps1.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(P['SHOTS']), len(P['EV']))
