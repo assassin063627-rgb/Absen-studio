@@ -253,16 +253,32 @@ function filmLensa(t){
 
 // ---------- benda bebas di adegan (kotak, bola, silinder, kerucut) ----------
 let BENDA = null;
+function bendaTekstur(huruf, dasar){ const c = document.createElement('canvas'); c.width = 256; c.height = 256; const q = c.getContext('2d'); q.fillStyle = dasar; q.fillRect(0, 0, 256, 256);
+  if (huruf){ q.save(); q.translate(128, 128); q.rotate(-Math.PI/2); q.fillStyle = '#3a1d0e'; q.font = 'bold 150px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(huruf, 0, 8); q.restore(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
 function bendaBentuk(b){ const [w, h, d] = b.ukuran; const S = FILM.S; let g;
+  if (b.bentuk === 'pensil'){ const gr = new THREE.Group(), dasar = b.warna || '#d9a53a';
+    const m1 = new THREE.MeshStandardMaterial({map:bendaTekstur(b.huruf || '', dasar), roughness:.6}), badan = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .8, 6), m1); badan.position.y = -.1; gr.add(badan);
+    const ujung = new THREE.Mesh(new THREE.ConeGeometry(.5, .2, 6), new THREE.MeshStandardMaterial({color:'#e8c9a0', roughness:.7})); ujung.position.y = .4; gr.add(ujung);
+    const ujung2 = new THREE.Mesh(new THREE.ConeGeometry(.17, .07, 6), new THREE.MeshStandardMaterial({color:'#3a3a42', roughness:.5})); ujung2.position.y = .465; gr.add(ujung2);
+    const hapus = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .08, 6), new THREE.MeshStandardMaterial({color:'#c97b86', roughness:.8})); hapus.position.y = -.54; gr.add(hapus);
+    gr.traverse(m => { if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); return gr; }
+  if (b.bentuk === 'gorengan'){ const gr = new THREE.Group(); const k = new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), new THREE.MeshStandardMaterial({color:b.warna || '#c9822b', roughness:.9})); k.scale.set(1, .55, .8); gr.add(k);
+    const a = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshStandardMaterial({color:'#e4a64a', roughness:.9})); a.scale.set(.55, .3, .45); a.position.set(.1, .17, .05); gr.add(a);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .06, 18), new THREE.MeshStandardMaterial({color:'#f4efe4', roughness:.6})); p.position.y = -.28; p.scale.set(1.2, 1, 1.2); gr.add(p);
+    gr.traverse(m => { if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); return gr; }
   if (b.bentuk === 'bola') g = new THREE.SphereGeometry(.5, 20, 14); else if (b.bentuk === 'silinder') g = new THREE.CylinderGeometry(.5, .5, 1, 20); else if (b.bentuk === 'kerucut') g = new THREE.ConeGeometry(.5, 1, 20); else g = new THREE.BoxGeometry(1, 1, 1);
   const m = new THREE.Mesh(g, b.tanpaCahaya ? new THREE.MeshBasicMaterial({color:b.warna || '#c0702a'}) : new THREE.MeshStandardMaterial({color:b.warna || '#c0702a', roughness:.7})); m.castShadow = !b.tanpaCahaya; m.receiveShadow = !b.tanpaCahaya; return m; }
 function filmBenda(t){
   if (!BENDA){ BENDA = {g:new THREE.Group(), m:{}}; scene.add(BENDA.g); }
   const S = FILM.S, daftar = FILM.P.BENDA || [], ada = new Set();
   const sc = (FILM.ADEGAN_WAKTU.find(a => t >= a[1] && t < a[2]) || FILM.ADEGAN_WAKTU[FILM.ADEGAN_WAKTU.length - 1]);
-  daftar.forEach(b => { ada.add(b.id); let o = BENDA.m[b.id]; const kunci = [b.bentuk, !!b.tanpaCahaya].join('|'); if (!o || o.kunci !== kunci){ if (o) BENDA.g.remove(o.mesh); o = BENDA.m[b.id] = {mesh:bendaBentuk(b), kunci}; BENDA.g.add(o.mesh); }
+  daftar.forEach(b => { ada.add(b.id); let o = BENDA.m[b.id]; const kunci = [b.bentuk, !!b.tanpaCahaya, b.huruf || ''].join('|'); if (!o || o.kunci !== kunci){ if (o) BENDA.g.remove(o.mesh); o = BENDA.m[b.id] = {mesh:bendaBentuk(b), kunci}; BENDA.g.add(o.mesh); }
     const t1 = b.t1 == null ? 1e9 : b.t1, dalamAdegan = b.t0 >= sc[1] - 1e-6 && b.t0 < sc[2] + 1e-6, hidup = t >= b.t0 && t < t1 && t < sc[2] && t >= sc[1] && dalamAdegan; o.mesh.visible = hidup; if (!hidup) return;
-    const [w, h, d] = b.ukuran, y = b.yAbs != null ? b.yAbs : tanah(b.pos[0], b.pos[1]) + (b.y || 0); o.mesh.scale.set(w*S, h*S, d*S); o.mesh.position.set(b.pos[0]*S, (y + h/2)*S, b.pos[1]*S); o.mesh.rotation.y = (b.ry || 0)*Math.PI/180; o.mesh.material.color.set(b.warna || '#c0702a'); });
+    const [w, h, d] = b.ukuran; let px = b.pos[0], pz = b.pos[1], yc = b.yc, ryv = b.ry || 0, rxv = b.rx || 0, rzv = b.rz || 0;
+    if (b.kf && b.kf.length){ const K = b.kf; let i = 0; while (i < K.length - 1 && t >= K[i + 1].t) i++; const A = K[i], B2 = K[Math.min(i + 1, K.length - 1)], u = B2.t > A.t ? Math.min(1, Math.max(0, (t - A.t)/(B2.t - A.t))) : 1, e = A.e === 's' ? u*u*(3 - 2*u) : u, L = (k, d0) => { const a = A[k] ?? d0, c = B2[k] ?? a; return a + (c - a)*e; };
+      px = L('x', px); pz = L('z', pz); yc = L('yc', yc ?? 0); ryv = L('ry', ryv); rxv = L('rx', rxv); rzv = L('rz', rzv); }
+    const y = b.yAbs != null ? b.yAbs : tanah(px, pz) + (b.y || 0); o.mesh.scale.set(w*S, h*S, d*S); o.mesh.position.set(px*S, (yc != null ? yc : y + h/2)*S, pz*S); o.mesh.rotation.order = 'YXZ'; o.mesh.rotation.set(rxv*Math.PI/180, ryv*Math.PI/180, rzv*Math.PI/180); if (o.mesh.material) o.mesh.material.color.set(b.warna || '#c0702a'); });
   for (const id in BENDA.m) if (!ada.has(id)){ BENDA.g.remove(BENDA.m[id].mesh); delete BENDA.m[id]; }
 }
 let _tAkhir = -1;

@@ -688,3 +688,13 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Uji: bingkai diperiksa lewat `fe2.js` (lembar kontak); kamera close-up bangku diatur ulang karena kepala siswa di depan menghalangi (kamera `depan` jarak 0,8, dua-shot dari atas).
 - Revisi: desain baru Bu Mela dan Pak Tono dibatalkan; keduanya memakai seragam ASN khaki bawaan. Backsound pembuka memakai `suara/Keramaian_kelas.mp3` (kiriman pengguna, 60 dtk) menggantikan efek tawa lama; murid ngobrol dengan bangku sebelah (lintas meja), sisanya dipasangkan terdekat.
 - Video: `film/out/Absen-Eps2-Yang-Menjawab-dari-Belakang.mp4` (148,2 dtk, termasuk 3 dtk pembuka).
+
+## 23am. Episode 3 "Pensil Huruf M" (film/arahan_eps3.py + eps3_adegan.py → proyek-eps3.json)
+- Urutan: hook (pensil menggelinding ke ujung sepatu Arief, 3,6 dtk) → sore (Adegan 5, lanjutan Eps 2) → pagi (Adegan 1, Bu Bela) → ruang guru (Adegan 2) → taman (Adegan 3). Total 149 dtk + 3 dtk pembuka saat render.
+- Suara: `film/suara_eps3/` (29 dialog + 2 efek), dipakai sebagai `suara/E3_*.mp3`. Berkas "Rendy_3/4" dari pengguna ternyata suara Dhimas (diganti nama Dhimas_2/3).
+- Mesin (pemutar.js): BENDA baru `pensil` (huruf M di badan), `gorengan`; kunci gerak `kf` (x, z, yc, ry, rx, rz, ease 's'); `yc` = tinggi pusat mutlak; rotasi `rx`/`rz`. Lantai kelas = 0,3 (semua tinggi benda/kamera mutlak).
+- Malik tampil lewat `HANTU.jendela` (akhir sore, saat buku jatuh, mengintip dari balik pohon) dan saat bicara.
+- Cahaya sore lewat LOOK (jingga, matahari dari timur lewat jendela); kembali ke bawaan di awal adegan pagi.
+- Pensil "menggelinding" dibuat ulang sebagai benda berkunci-gerak (bukan gerakan `pensilgelinding` lama) supaya berhenti tepat di ujung sepatu.
+- Tombol "Buka Episode 3 bawaan" di menu dan panel proyek baru; nama audio E3_* ada di BAWAAN (ed_a.js).
+- Belum diverifikasi: audio tidak didengarkan, hanya diukur levelnya; sinkron bibir tiap kalimat tidak dicek satu-satu.

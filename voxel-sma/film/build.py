@@ -80,6 +80,7 @@ else:
     proj=open(os.path.join(d,'proyek-eps1.json')).read().replace('<','\\u003c')
     pre="\nconst PROYEK_BAWAAN = "+proj+";\n"
     if os.path.exists(os.path.join(d,'proyek-eps2.json')): pre+="const PROYEK_EPS2 = "+open(os.path.join(d,'proyek-eps2.json')).read().replace('<','\\u003c')+";\n"
+    if os.path.exists(os.path.join(d,'proyek-eps3.json')): pre+="const PROYEK_EPS3 = "+open(os.path.join(d,'proyek-eps3.json')).read().replace('<','\\u003c')+";\n"
     import glob
     ed="\n".join(open(f).read() for f in sorted(glob.glob(os.path.join(d,'ed_*.js'))))
     _i=h.index('function makeProp(name, p){'); _j=h.index('\nfunction ',_i+10)
