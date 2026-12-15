@@ -675,3 +675,16 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Pak Rama kesal saat menegur Pak Bombom (sikut sampai akhir teguran), lalu netral.
 - Rendy melangkah mendekat sebelum menyenggol; Arief kaget saat siku kena, berbalik menengok Rendy (ry 1,9), lalu malu-malu (`malumalu`, ekspresi sungkan) sampai "Gue Arief".
 - Kantin: Dhimas (duduk) mengambil bakwan lewat event `ang` (lengan kanan menjangkau piring), `jr` (genggam), `bp` (`bakwanTangan`) lalu memakannya; kamera piring dari ujung meja. Rahmat berbalik menghadap Dhimas dengan ekspresi kesal + jutek (`fx` lid/alis) saat "Heh! Itu punya gue!".
+
+## 23al. Episode 2: "Yang Menjawab dari Belakang" (proyek-eps2.json)
+- Dibuat oleh `film/arahan_eps2.py` + `film/eps2_adegan.py` (tanpa memakai proyek Eps 1 selain pengaturan umum). Suara dari `film/suara_eps2/` disalin ke `film/suara/E2_*.mp3` (27 berkas); amplop bibir ditambahkan ke `suara.json`. Nama E2_ dimasukkan ke daftar `BAWAAN` (ed_a.js).
+- Adegan: `hook` (0–3,6 dtk, lampu berkedip, bisikan "...hadir."), `kelas1` (pelajaran pertama, Bu Mela), `kelas2` (pelajaran Agama, Pak Tono). Total 145,2 dtk. Kartu judul dan kartu "BERSAMBUNG KE EPS 3".
+- Set: kelas X-2 di sekolah (papan di z≈11,9, bangku 4 kolom × 4 baris, kursi pada x −62,85…−57,27, z 8,25…4,11). Plafon dan 4 lampu panjang dibuat dari BENDA baru dengan `tanpaCahaya` (bahan tanpa pencahayaan) dan `yAbs` (tinggi mutlak). Kedip lampu = pergantian benda menyala/padam + kunci LOOK (sunI/hemiI turun sesaat).
+- Duduk: Arief+Rendy sebangku (baris kedua dari belakang, sisi pintu), Dhimas+Elsa di bangku samping, Rahmat+Umi di depan Arief, Malik di belakang Arief (bangku kosong), 20 NPC mengisi sisanya (6 kursi kosong di belakang kiri).
+- Tokoh baru: `mela` (kerudung marun, blus tosca batik, rok hitam, jenis `ibu`) dan `tono` (baju koko krem lengan panjang, celana hitam, peci; dasar KASUAL), diganti lewat `GANTI_TOKOH` di build.py. `malikhantu` dinamai "Malik".
+- Malik (hantu): `P.HANTU` {id, opasitas, masuk, keluar, jendela}. Terlihat samar hanya saat ia bicara (baris dengan `gaib:true`, mis. bisikan "...hadir.", tak menampilkan dia) atau pada jendela waktu; seluruh bahan dibuat transparan seragam; asap tipis (THREE.Points, `hantuAsap` di pemutar.js).
+- Menu: "🎬 Buka Episode 2 bawaan" (ed_a7.js, ed_f3.js `bukaBawaan`); `PROYEK_EPS2` disematkan build.py bila `proyek-eps2.json` ada.
+- Backsound: obrolan kelas (Suasana_halaman_sekolah, 3,6–10,6 dtk) + tawa (Efek_tawa_siswa) saat Bu Mela masuk; setelah "Selamat pagi" tidak ada backsound kecuali tawa kelas saat lelucon Dhimas. Jawaban pengguna: tidak ada musik.
+- Uji: bingkai diperiksa lewat `fe2.js` (lembar kontak); kamera close-up bangku diatur ulang karena kepala siswa di depan menghalangi (kamera `depan` jarak 0,8, dua-shot dari atas).
+- Revisi: desain baru Bu Mela dan Pak Tono dibatalkan; keduanya memakai seragam ASN khaki bawaan. Backsound pembuka memakai `suara/Keramaian_kelas.mp3` (kiriman pengguna, 60 dtk) menggantikan efek tawa lama; murid ngobrol dengan bangku sebelah (lintas meja), sisanya dipasangkan terdekat.
+- Video: `film/out/Absen-Eps2-Yang-Menjawab-dari-Belakang.mp4` (148,2 dtk, termasuk 3 dtk pembuka).

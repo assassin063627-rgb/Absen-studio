@@ -46,7 +46,7 @@ function bangunFilm(P){
 }
 // ---------- pemutar: menerapkan keadaan pada waktu t ----------
 const _v = new THREE.Vector3();
-let ANGKOT = null;
+let ANGKOT = null, HANTU_K = 0, ASAP = null;
 function buatAngkot(){
   const g = new THREE.Group(), m = c => new THREE.MeshToonMaterial({color:c, gradientMap:ramp});
   const kot = (w, h, d, c, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m(c)); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
@@ -126,6 +126,13 @@ function filmTerapkan(t){
       if (L){ const r = bibirTingkat(L, t, ud.lvlFilm ?? 0, FILM.P.BIBIR); ud.bicara = r.bicara; ud.lvlFilm = r.lvl; } else { ud.bicara = false; ud.lvlFilm = undefined; } }
     if (s.mu != null){ ud.bicara = true; ud.lvlFilm = s.mu === 'a' ? undefined : s.mu; }
   }
+  // hantu (Malik): hanya terlihat samar saat bicara, memudar masuk/keluar, dengan sedikit asap
+  { const H = FILM.P.HANTU, p = H && people[FILM.idx[H.id]]; HANTU_K = 0;
+    if (p && p.visible){ const ms = H.masuk ?? .45, ke = H.keluar ?? .6; let a = 0;
+      for (const L of FILM.LINES) if (L.id === H.id && !L.gaib) a = Math.max(a, Math.min(Math.min(1, Math.max(0, (t - (L.t0 - ms))/ms)), Math.min(1, Math.max(0, ((L.t1 + ke) - t)/ke))));
+      for (const [w0, w1] of (H.jendela || [])) a = Math.max(a, Math.min(Math.min(1, Math.max(0, (t - (w0 - ms))/ms)), Math.min(1, Math.max(0, ((w1 + ke) - t)/ke))));
+      const k = (H.opasitas ?? .5)*a; HANTU_K = a; p.visible = a > .01;
+      p.traverse(o => { const ms_ = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms_){ if (m.userData._o0 === undefined) m.userData._o0 = m.opacity; m.transparent = true; m.opacity = k; } }); } }
   // angkot
   for (const X of FILM.EXTRA){ if (X.jenis !== 'angkot') continue; if (!ANGKOT) ANGKOT = buatAngkot();
     const [b0, b1] = X.berhenti, mulus = u => u*u*(3 - 2*u); let x;
@@ -248,23 +255,34 @@ function filmLensa(t){
 let BENDA = null;
 function bendaBentuk(b){ const [w, h, d] = b.ukuran; const S = FILM.S; let g;
   if (b.bentuk === 'bola') g = new THREE.SphereGeometry(.5, 20, 14); else if (b.bentuk === 'silinder') g = new THREE.CylinderGeometry(.5, .5, 1, 20); else if (b.bentuk === 'kerucut') g = new THREE.ConeGeometry(.5, 1, 20); else g = new THREE.BoxGeometry(1, 1, 1);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:b.warna || '#c0702a', roughness:.7})); m.castShadow = true; m.receiveShadow = true; return m; }
+  const m = new THREE.Mesh(g, b.tanpaCahaya ? new THREE.MeshBasicMaterial({color:b.warna || '#c0702a'}) : new THREE.MeshStandardMaterial({color:b.warna || '#c0702a', roughness:.7})); m.castShadow = !b.tanpaCahaya; m.receiveShadow = !b.tanpaCahaya; return m; }
 function filmBenda(t){
   if (!BENDA){ BENDA = {g:new THREE.Group(), m:{}}; scene.add(BENDA.g); }
   const S = FILM.S, daftar = FILM.P.BENDA || [], ada = new Set();
   const sc = (FILM.ADEGAN_WAKTU.find(a => t >= a[1] && t < a[2]) || FILM.ADEGAN_WAKTU[FILM.ADEGAN_WAKTU.length - 1]);
-  daftar.forEach(b => { ada.add(b.id); let o = BENDA.m[b.id]; const kunci = [b.bentuk, b.warna].join('|'); if (!o || o.kunci !== kunci){ if (o) BENDA.g.remove(o.mesh); o = BENDA.m[b.id] = {mesh:bendaBentuk(b), kunci}; BENDA.g.add(o.mesh); }
+  daftar.forEach(b => { ada.add(b.id); let o = BENDA.m[b.id]; const kunci = [b.bentuk, !!b.tanpaCahaya].join('|'); if (!o || o.kunci !== kunci){ if (o) BENDA.g.remove(o.mesh); o = BENDA.m[b.id] = {mesh:bendaBentuk(b), kunci}; BENDA.g.add(o.mesh); }
     const t1 = b.t1 == null ? 1e9 : b.t1, dalamAdegan = b.t0 >= sc[1] - 1e-6 && b.t0 < sc[2] + 1e-6, hidup = t >= b.t0 && t < t1 && t < sc[2] && t >= sc[1] && dalamAdegan; o.mesh.visible = hidup; if (!hidup) return;
-    const [w, h, d] = b.ukuran, y = tanah(b.pos[0], b.pos[1]) + (b.y || 0); o.mesh.scale.set(w*S, h*S, d*S); o.mesh.position.set(b.pos[0]*S, (y + h/2)*S, b.pos[1]*S); o.mesh.rotation.y = (b.ry || 0)*Math.PI/180; o.mesh.material.color.set(b.warna || '#c0702a'); });
+    const [w, h, d] = b.ukuran, y = b.yAbs != null ? b.yAbs : tanah(b.pos[0], b.pos[1]) + (b.y || 0); o.mesh.scale.set(w*S, h*S, d*S); o.mesh.position.set(b.pos[0]*S, (y + h/2)*S, b.pos[1]*S); o.mesh.rotation.y = (b.ry || 0)*Math.PI/180; o.mesh.material.color.set(b.warna || '#c0702a'); });
   for (const id in BENDA.m) if (!ada.has(id)){ BENDA.g.remove(BENDA.m[id].mesh); delete BENDA.m[id]; }
 }
 let _tAkhir = -1;
+function hantuAsap(t){
+  const H = FILM.P.HANTU, p = H && people[FILM.idx[H.id]];
+  if (!H || !p){ if (ASAP) ASAP.visible = false; return; }
+  if (!ASAP){ const N = 46, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+    const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), gr = q.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(210,235,255,.9)'); gr.addColorStop(1, 'rgba(210,235,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
+    ASAP = new THREE.Points(g, new THREE.PointsMaterial({map:new THREE.CanvasTexture(c), size:.5, transparent:true, opacity:.5, depthWrite:false, sizeAttenuation:true, color:0xc9e6ff})); ASAP.frustumCulled = false; ASAP.userData.N = N; scene.add(ASAP); }
+  ASAP.visible = p.visible && HANTU_K > .01; if (!ASAP.visible) return;
+  const S = FILM.S, N = ASAP.userData.N, pos = ASAP.geometry.attributes.position, b = p.userData.base;
+  for (let i = 0; i < N; i++){ const ph = (i*0.6180339) % 1, life = 2.6, u = ((t/life + ph) % 1), ang = i*2.399 + t*.25, r = (.28 + .35*u)*S*.5*(.4 + ((i*7)%5)/5);
+    pos.setXYZ(i, b.x + Math.cos(ang)*r, b.y + (.25 + 1.7*u)*S*.62, b.z + Math.sin(ang)*r); }
+  pos.needsUpdate = true; ASAP.material.opacity = .24*HANTU_K; ASAP.material.size = .2*S; }
 function filmFrame(t, opsi){
   opsi = opsi || {};
   FREEZE = t;
   if (t < _tAkhir || t - _tAkhir > .25) people.forEach(p => { if (p){ p.userData.from = null; p.userData.snap = null; p.userData.lastPs = undefined; } });   // loncat waktu: tanpa peleburan gerak lama
   _tAkhir = t;
-  filmTerapkan(t); if (!opsi.tanpaKamera){ filmKamera(t); filmLensa(t); }
+  filmTerapkan(t); hantuAsap(t); if (!opsi.tanpaKamera){ filmKamera(t); filmLensa(t); }
   people.forEach(p => { if (!p || !p.visible) return; { const WK = FILM.P.WAJAH, cid = CHARS[people.indexOf(p)].id, WC = WK && WK.char && WK.char[cid] || {}; window.__wk = WK ? {kedip:WC.kedip ?? WK.kedip ?? 1, dur:WK.dur ?? .13, lirik:WC.lirik ?? WK.lirik} : null; }
   { const AN = FILM.P.ANIM, kc = AN ? (AN.kecAll ?? 1)*((AN.kec || {})[CHARS[people.indexOf(p)].id] ?? 1) : 1; if (kc !== 1){ if (p.userData.filmT0 !== undefined) p.userData.filmT0 *= kc; animate(p, t*kc); } else animate(p, t); }
     { const KT = kurvaGrup(CHARS[people.indexOf(p)].id, t), ud = p.userData; if (ud._sc0 === undefined) ud._sc0 = p.scale.x; if (KT){ const S = FILM.S; p.position.x += (KT.px || 0)*S; p.position.y += (KT.py || 0)*S; p.position.z += (KT.pz || 0)*S; p.rotation.y += (KT.ry || 0)*Math.PI/180; p.scale.setScalar(ud._sc0*(KT.skala ?? 1)); } else if (p.scale.x !== ud._sc0) p.scale.setScalar(ud._sc0); } if (p.userData.kursiSek && p.userData.props?.kursi) p.userData.props.kursi.visible = false; if (p.userData.J.rok) rokUpdate(p.userData.J); });

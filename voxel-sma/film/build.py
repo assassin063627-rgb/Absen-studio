@@ -16,6 +16,12 @@ R("const IRIS = ['#4a2c1c','#2e1f17','#5b3a22','#3a2a22','#6a4527'];", """const 
 const KM = 1.9;   // pembesar mulut
 const GAYA_MATA = {arief:'standar', rendy:'cerah', rahmat:'bulat', dhimas:'sipit', elsa:'sayu', umi:'lembut'};
 const IRIS_TOKOH = {arief:'#5a341f', rendy:'#8a5a1f', rahmat:'#243246', dhimas:'#2f5a3a', elsa:'#5a6a7a', umi:'#7a4a2a'};""")
+# ---- desain baru Bu Mela dan Pak Tono (Eps 2) ----
+def GANTI_TOKOH(id_, baris):
+    global h
+    m = re.search(r"^  \{\.\.\.GURU, id:'"+id_+r"',.*$", h, re.M); assert m, id_
+    h = h[:m.start()] + baris + h[m.end():]
+R("id:'malikhantu', name:'Malik (hantu)'", "id:'malikhantu', name:'Malik'")
 R("const iris = d.ghost ? '#5fd2ff' : IRIS[i % IRIS.length];", "const iris = d.ghost ? '#5fd2ff' : (IRIS_TOKOH[d.id] || IRIS[i % IRIS.length]);")
 R("skin:css(d.skin), w:d.wajah};", "skin:css(d.skin), w:{...(d.wajah || {}), gy:(d.wajah && d.wajah.gy) || GAYA_MATA[d.id]}};")
 R("  const {S, INK, P, ln, ell, drop, EY, EX, eh, ew} = T, W = v.w || {}, MY = 2.25 + (W.my || 0), BY = 5.3 + (W.by || 0) + (W.ey || 0)*.7;\n  const xs = X.x || [], has = k => xs.includes(k);",
@@ -73,6 +79,7 @@ else:
     R("function resize(){ const w = stage.clientWidth, h = stage.clientHeight;","function resize(){ if (window.__edLock) return; const w = stage.clientWidth, h = stage.clientHeight;")
     proj=open(os.path.join(d,'proyek-eps1.json')).read().replace('<','\\u003c')
     pre="\nconst PROYEK_BAWAAN = "+proj+";\n"
+    if os.path.exists(os.path.join(d,'proyek-eps2.json')): pre+="const PROYEK_EPS2 = "+open(os.path.join(d,'proyek-eps2.json')).read().replace('<','\\u003c')+";\n"
     import glob
     ed="\n".join(open(f).read() for f in sorted(glob.glob(os.path.join(d,'ed_*.js'))))
     _i=h.index('function makeProp(name, p){'); _j=h.index('\nfunction ',_i+10)

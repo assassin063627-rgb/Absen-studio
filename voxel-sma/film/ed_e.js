@@ -89,7 +89,7 @@ function pasangBar(){
   try {
     muatAwal(); sinkron(); pasangBar(); pasangHp(); pasangLayout(); siapkanViewport(); pasangSeekTL(); segar(); tick(); terapkanPref(); terapkanTampilan(); plugAwal(); sambutan(); try { if (localStorage.getItem('studio-absen/kunci') === '1') kunciProyek(true); } catch (x){}
     await muatUnggahan(); await muatBawaan();
-    window.__studio = {ED, people, IDX, PUSTAKA, get FILM(){ return FILM; }, ac, tambahSuara, camera, get P(){ return P; }, setProyek, infoHD, bingkaiHD, audioHD, hdSelesai,  lompat, putar, jeda, segar, pilih, ubah, sinkron, setTampil, toast};
+    window.__studio = {get SEK(){ return SEK; }, ED, people, IDX, PUSTAKA, get FILM(){ return FILM; }, ac, tambahSuara, camera, get P(){ return P; }, setProyek, infoHD, bingkaiHD, audioHD, hdSelesai,  lompat, putar, jeda, segar, pilih, ubah, sinkron, setTampil, toast};
     window.__studioSiap = true;
   } catch (e){ console.error(e); document.body.append(el('pre', {style:'position:fixed;z-index:999;top:0;left:0;background:#fff;color:#c00;padding:10px'}, String(e && e.stack || e))); }
 })();
