@@ -668,3 +668,10 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Gerak baru `duajari` (Dhimas) dan `jempol` (Rahmat) dengan `gripK`; close-up bergantian saat Rendy memperkenalkan.
 - Kantin: kamera ke piring saat Dhimas mengambil bakwan, lalu dua-shot saat Rahmat "Heh! Itu punya gue!" (Rahmat kesal).
 - Backsound lapangan dipendekkan agar memudar saat Pak Budi mulai; keramaian gerbang ikut adegan.
+
+## 23ak. Perbaikan arahan-6 (laporan pengguna)
+- Pak Rama "Lantai nya licin. Baru dipel." tidak terkirim di unggahan baru (Pak_rama_3 baru = "Bombom! Anak baru..."). Rekaman lama dipulihkan sebagai `Pak_rama_licin`; "Bombom!..." memakai Pak_rama_3 baru. Transkripsi diperiksa dengan sherpa-onnx (Whisper base) untuk memastikan isi tiap berkas.
+- Pak_bombom_2 terpotong karena `durS` lama (2,45 dtk) pada baris dialog; kini `durS` disamakan dengan durasi berkas.
+- Pak Rama kesal saat menegur Pak Bombom (sikut sampai akhir teguran), lalu netral.
+- Rendy melangkah mendekat sebelum menyenggol; Arief kaget saat siku kena, berbalik menengok Rendy (ry 1,9), lalu malu-malu (`malumalu`, ekspresi sungkan) sampai "Gue Arief".
+- Kantin: Dhimas (duduk) mengambil bakwan lewat event `ang` (lengan kanan menjangkau piring), `jr` (genggam), `bp` (`bakwanTangan`) lalu memakannya; kamera piring dari ujung meja. Rahmat berbalik menghadap Dhimas dengan ekspresi kesal + jutek (`fx` lid/alis) saat "Heh! Itu punya gue!".

@@ -209,7 +209,7 @@ SB = os.path.join(d, 'suara_baru'); SU = json.load(open(os.path.join(d, 'suara.j
 BARU = {'Pak_mariyadi_1': 'Pak_mariyadi'}
 for n in ['Arief_%d' % i for i in range(1, 8)] + ['Bu_dini_%d' % i for i in range(1, 5)] + ['Dhimas_1', 'Dhimas_2', 'Dhimas_3', 'Elsa_1', 'Pak_bombom_1', 'Pak_bombom_2',
           'Pak_budi_1', 'Pak_budi_2', 'Pak_rama_1', 'Pak_rama_2', 'Pak_rama_3', 'Pak_sigit_1', 'Pak_sigit_2', 'Rahmat_1', 'Rahmat_2', 'Rahmat_3', 'Rendy_1', 'Rendy_2',
-          'Umi_1', 'Umi_2', 'Pak_mariyadi_1']:
+          'Umi_1', 'Umi_2', 'Pak_mariyadi_1', 'Pak_rama_licin']:
     tujuan = BARU.get(n, n); src = os.path.join(SB, n + '.mp3'); dst = os.path.join(d, 'suara', tujuan + '.mp3')
     if os.path.exists(src): shutil.copy(src, dst)
     x = array.array('f', subprocess.run(['ffmpeg', '-v', 'error', '-i', dst, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True).stdout)
@@ -224,6 +224,8 @@ ln_('Pak_rama_1')['teks'] = 'Murid baru ya? Nama?'
 ln_('Pak_rama_2')['teks'] = 'Kelas X-2, paling ujung, belok kiri. Jangan lewat koridor belakang.'
 ln_('Arief_3')['teks'] = 'Emang kenapa, Pak?'
 ln_('Pak_rama_3')['teks'] = 'Lantai nya licin. Baru dipel.'
+L_licin = ln_('Pak_rama_3'); L_bombom_r = ln_('Pak_rama_4')
+L_licin['suara'] = 'Pak_rama_licin'; L_bombom_r['suara'] = 'Pak_rama_3'     # Pak_rama_3 (unggahan baru) = "Bombom! Anak baru..."
 ln_('Arief_4')['teks'] = 'Gue Arief.'
 ln_('Dhimas_1')['teks'] = '(nyengir) Ehh fitnah itu anjirr.'
 ln_('Rahmat_3')['teks'] = 'Heh! Itu punya gue!'
@@ -236,6 +238,8 @@ b2 = ln_('Pak_bombom_2'); b3 = ln_('Pak_bombom_3')
 OLDEND = {id(b2): b3['t0'] + b3['dur']}
 b2['teks'] = '(menggumam, menunduk ke buburnya) Saya cuma bilang... toilet lama itu rusak.'; b2['pose'] = b3.get('pose'); b2['ex'] = 'netral'
 P['LINES'] = [L for L in P['LINES'] if L is not b3]
+for L in P['LINES']:
+    if L.get('suara') and 'durS' in L: L['durS'] = SU[L['suara']]['dur']
 # --- ekspresi: Arief, Pak Rama, Pak Bombom netral sepanjang animasi
 for L in P['LINES']:
     if L['id'] in ('arief', 'rama', 'bombom'): L['ex'] = 'netral'
@@ -248,12 +252,26 @@ for k in (0, 1):
     if k == 0: continue
     E(L['t0'], 'arief', 'gerbang', expr='bingung'); E(r3(L['t0'] + L['dur']), 'arief', 'gerbang', expr='netral')
 E(b2['t0'], 'arief', 'gerbang', expr='bingung'); E(r3(OLDEND[id(b2)]), 'arief', 'gerbang', expr='netral')
+for e in P['EV']:
+    if e['id'] == 'rama' and e['sc'] == 'gerbang' and 41.8 <= e['t'] <= L_bombom_r['t0'] + L_bombom_r['dur'] and 'expr' in e['o']: e['o']['expr'] = 'kesal'
+L_bombom_r['ex'] = 'kesal'; E(r3(L_bombom_r['t0'] + L_bombom_r['dur'] + .3), 'rama', 'gerbang', expr='netral')
 a4 = ln_('Arief_4')
 for e in P['EV']:
-    if e['id'] == 'arief' and e['sc'] == 'lapangan' and e['o'].get('expr') == 'netral' and abs(e['t'] - 91.109) < .01: e['o']['expr'] = 'kaget'
-E(92.5, 'arief', 'lapangan', expr='canggung'); E(r3(a4['t0'] + a4['dur']), 'arief', 'lapangan', expr='netral')
-# Rahmat marah saat Dhimas mengambil bakwan
-E(157.9, 'rahmat', 'kantin', expr='kesal')
+    if e['id'] == 'arief' and e['sc'] == 'lapangan' and e['o'].get('expr') == 'netral' and abs(e['t'] - 91.109) < .01: e['t'] = 91.5; e['o']['expr'] = 'kaget'   # kaget saat siku mengenai badan
+    if e['id'] == 'arief' and e['sc'] == 'lapangan' and abs(e['t'] - 91.2) < .01 and 'ry' in e['o']: e['t'] = 91.6; e['o']['rd'] = .5; e['o']['ry'] = 1.9       # lalu berbalik menengok Rendy
+E(92.9, 'arief', 'lapangan', expr='sungkan', pose='malumalu'); E(r3(a4['t0'] + a4['dur']), 'arief', 'lapangan', expr='netral', pose=None)
+# Rendy melangkah mendekat agar sikunya benar-benar mengenai badan Arief
+E(89.9, 'rendy', 'lapangan', jalanSpec={'pts': [[1.15, 12.6], [.62, 12.55]], 'v': .6, 'ryAkhir': 3.14159, 'gaya': 'jalan'})
+# kantin: Dhimas benar-benar mengambil bakwan (lengan kanan menjangkau piring, genggam, bakwan di tangan, dimakan); Rahmat menoleh ke Dhimas dengan muka kesal dan jutek
+hapus(lambda e: e['id'] == 'dhimas' and e['sc'] == 'kantin' and e['o'].get('pose') in ('comotbakwan', 'makan', None) and 'pose' in e['o'] and e['t'] > 150)
+E(154.942, 'dhimas', 'kantin', expr='jahil', ang={'aR': {'d': 1.05, 'p': 0, 's': -.5, 't': .55}}, jr={'R': [.1, .1, .1, .1, .1]})
+E(155.75, 'dhimas', 'kantin', jr={'R': [.8, .85, .85, .85, .85]}, bp=['bakwanTangan'])
+E(156.3, 'dhimas', 'kantin', ang={'aR': {'d': 2.2, 'p': 1.34, 's': -.3, 't': 1.0}}, expr='mulutpenuh')
+E(157.3, 'dhimas', 'kantin', bp=[], jr={'R': [.1, .1, .1, .1, .1]}, expr='jahil')
+E(157.7, 'dhimas', 'kantin', ang=None)
+E(157.6, 'rahmat', 'kantin', ry=1.25, rd=.5, expr='kesal', fx={'lid': [.3, .55], 'b': [-.42, .25]})   # kesal + jutek
+ln_('Rahmat_3')['ex'] = 'kesal'
+E(r3(160.3 + 1.2), 'rahmat', 'kantin', ry=0, rd=.7, fx={})
 # --- pos satpam: geser ke rumput di dalam gerbang (area yang dilingkari)
 DX = -3.0
 for e in P['EV']:
@@ -280,7 +298,7 @@ SH3 += [{'t0': 96.744, 't1': tD - .2, 'sc': 'lapangan', 'cam': {'k': 'tetap', 'a
 P['SHOTS'] = sorted(SH3, key=lambda x: x['t0'])
 # --- kantin: kamera ke piring bakwan saat Dhimas mengambil; saat Rahmat bicara keduanya terlihat
 SH4 = [x for x in P['SHOTS'] if not (x['sc'] == 'kantin' and 154.9 < x['t0'] < 160.4)]
-SH4 += [{'t0': 154.942, 't1': 158.142, 'sc': 'kantin', 'cam': {'k': 'tetap', 'a': [[44.3, 1.9, -15.4], [42.3, .85, -16.9], 30]}},
+SH4 += [{'t0': 154.942, 't1': 158.142, 'sc': 'kantin', 'cam': {'k': 'tetap', 'a': [[44.0, 1.65, -14.9], [42.6, 1.0, -16.9], 34]}},
         {'t0': 158.142, 't1': 160.301, 'sc': 'kantin', 'cam': {'k': 'tetap', 'a': [[44.4, 1.75, -14.1], [42.2, 1.15, -17.14], 34]}},
         {'t0': 160.301, 't1': 162.651, 'sc': 'kantin', 'cam': {'k': 'samping', 'a': ['dhimas', 1.8, 1.1]}}]
 P['SHOTS'] = sorted(SH4, key=lambda x: x['t0'])
