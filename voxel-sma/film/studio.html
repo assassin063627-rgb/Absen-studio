@@ -4753,6 +4753,9 @@ const FX = Object.fromEntries(FXL.map(e => [e[0], e[3]]));
 EXPR.push(...FXL.map(e => [e[0], e[1], false, e[2]]));   // semua sudah disetujui; ekspresi baru berikutnya diberi true (draf)
 const DRAFT = new Set(EXPR.filter(e => e[2]).map(e => e[0])); let PREVIEW_ID = 'arief';
 const IRIS = ['#4a2c1c','#2e1f17','#5b3a22','#3a2a22','#6a4527'];
+const KM = 1.9;   // pembesar mulut
+const GAYA_MATA = {arief:'standar', rendy:'cerah', rahmat:'bulat', dhimas:'sipit', elsa:'sayu', umi:'lembut'};
+const IRIS_TOKOH = {arief:'#5a341f', rendy:'#8a5a1f', rahmat:'#243246', dhimas:'#2f5a3a', elsa:'#5a6a7a', umi:'#7a4a2a'};
 const css = c => '#' + c.toString(16).padStart(6, '0');
 const GZ0 = [0, 0]; let GZ = GZ0;   // arah lirikan pupil (x kanan-kiri, y atas-bawah), satuan voxel wajah
 // ciri wajah tambahan (dipakai NPC): bintik di pipi dan tahi lalat
@@ -4821,6 +4824,7 @@ function drawFace(g, v, ex, blink, bg, gz){
   }
   // mulut
   const MY = 2.25 + (W.my || 0);
+  g.save(); g.translate(0, MY); g.scale(KM*(W.mk || 1), KM*(W.mk || 1)); g.translate(0, -MY);
   if (ex === 'netral'){ ln(.11); g.beginPath(); g.arc(0, MY + .3, .32, 1.22*P, 1.78*P); g.stroke(); }
   else if (ex === 'senang'){
     g.beginPath(); g.moveTo(-.55, MY + .15); g.lineTo(.55, MY + .15); g.arc(0, MY + .15, .55, 0, P, true); g.closePath();
@@ -4835,11 +4839,13 @@ function drawFace(g, v, ex, blink, bg, gz){
   } else if (ex === 'malu'){ ln(.09); g.beginPath(); for (let i = 0; i <= 6; i++) g.lineTo(-.3 + i*.1, MY + (i % 2 ? .05 : -.05)); g.stroke(); drop(2.25, 4.9, .8); }
   else if (ex === 'kaget'){ ell(0, MY - .05, .22, .3, '#7a2430'); ln(.09); g.beginPath(); g.ellipse(0, MY - .05, .22, .3, 0, 0, P*2); g.stroke(); ln(.08); for (const s of [-1,1]) for (const a of [.35,.6,.85]){ const bx = s*2.25, by = 6.0; g.beginPath(); g.moveTo(bx + s*Math.cos(a)*.15, by + Math.sin(a)*.15); g.lineTo(bx + s*Math.cos(a)*.5, by + Math.sin(a)*.5); g.stroke(); } }
   else if (ex === 'takut'){ ln(.1); g.beginPath(); for (let i = 0; i <= 8; i++) g.lineTo(-.5 + i*.125, MY + (i % 2 ? .09 : -.09)); g.stroke(); drop(2.3, 5.0, 1.1); drop(-2.35, 4.4, .8); }
+  g.restore();
 }
 // menggambar wajah dari resep FX (memakai alat gambar yang sama dengan drawFace)
 function drawFX(g, v, X, blink, T){
-  const {S, INK, P, ln, ell, drop, EY, EX, eh, ew} = T, W = v.w || {}, MY = 2.25 + (W.my || 0), BY = 5.3 + (W.by || 0) + (W.ey || 0)*.7;
-  const xs = X.x || [], has = k => xs.includes(k);
+  let {S, INK, P, ln, ell, drop, EY, EX, eh, ew} = T; const W = v.w || {}, MY = 2.25 + (W.my || 0), BY = 5.3 + (W.by || 0) + (W.ey || 0)*.7;
+  const xs = X.x || [], has = k => xs.includes(k), GY = W.gy;
+  if (GY === 'bulat'){ ew *= 1.12; eh = Math.max(eh, ew)*1.06; } else if (GY === 'sipit'){ eh *= .74; ew *= 1.14; } else if (GY === 'sayu'){ eh *= .88; ew *= 1.05; } else if (GY === 'lembut'){ eh *= 1.14; ew *= .92; } else if (GY === 'cerah'){ ew *= 1.08; eh *= 1.04; }
   const txt = (s, x, y, sz, col, rot = 0) => {
     g.save(); g.setTransform(1, 0, 0, 1, (FW/2 + x)*S, (FY0 + FH - y)*S); g.rotate(-rot);
     g.font = `700 ${sz*S}px Fredoka, Nunito, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -4869,8 +4875,8 @@ function drawFX(g, v, X, blink, T){
     if (mode === 'x'){ ln(.18); g.beginPath(); g.moveTo(cx + s*.34, EY + .32); g.lineTo(cx - s*.3, EY); g.lineTo(cx + s*.34, EY - .32); g.stroke(); continue; }
     if (mode === 'w'){ ln(.1); g.beginPath(); for (let t = 0; t <= P*4; t += .15){ const r = .04 + t*.045; g.lineTo(cx + Math.cos(t*s)*r, EY + Math.sin(t)*r); } g.stroke(); continue; }
     if (mode === 'k'){ ell(cx, EY, ew/2, eh/2, '#fff'); ln(.13); g.beginPath(); g.ellipse(cx, EY, ew/2, eh/2, 0, 0, P*2); g.stroke(); ell(cx, EY, .09, .1, INK); continue; }
-    const irs = X.i ?? 1, dx = X.dx ?? 0, dy = X.dy ?? 0;
-    const lid = X.lid ? [EY + X.lid[0], EY + X.lid[1]] : null, low = X.low;
+    const irs = (X.i ?? 1)*(GY === 'bulat' ? 1.18 : GY === 'sipit' ? .86 : 1), dx = X.dx ?? 0, dy = X.dy ?? 0;
+    const lid = X.lid ? [EY + X.lid[0], EY + X.lid[1]] : (GY === 'sayu' ? [EY + .2, EY + .2] : GY === 'sipit' ? [EY + .18, EY + .32] : null), low = X.low;
     const inX = cx - s*(ew/2 + .05), outX = cx + s*(ew/2 + .05);
     g.save();
     if (lid){ g.beginPath(); g.moveTo(inX, lid[0]); g.lineTo(outX, lid[1]); g.lineTo(outX, EY - 2); g.lineTo(inX, EY - 2); g.closePath(); g.clip(); }
@@ -4897,6 +4903,11 @@ function drawFX(g, v, X, blink, T){
       ln(.06); g.beginPath(); g.ellipse(cx, EY, ew/2, eh/2, 0, 1.35*P, 1.65*P); g.stroke();
     }
   }
+  if (GY && GY !== 'standar' && GY !== 'bulat' && !blink) for (const s of [-1,1]){ if ((s > 0 && X.eR || X.e || 'o') !== 'o') continue; const cx = s*EX;
+    if (GY === 'lembut'){ ln(.26); g.beginPath(); g.ellipse(cx, EY, ew/2 + .03, eh/2 + .03, 0, .06*P, .94*P); g.stroke(); ln(.12); for (const a of [.1, .2, .3]){ g.beginPath(); g.moveTo(cx + s*(ew/2 - .02), EY + eh*.18); g.lineTo(cx + s*(ew/2 + .2 + a*.4), EY + eh*.18 + a*.9); g.stroke(); } }
+    else if (GY === 'cerah'){ ln(.13); for (const a of [.12, .26]){ g.beginPath(); g.moveTo(cx + s*(ew/2 - .04), EY + eh*.2 + a); g.lineTo(cx + s*(ew/2 + .22), EY + eh*.2 + a + .12); g.stroke(); } }
+    else if (GY === 'sipit'){ ln(.3); g.beginPath(); g.ellipse(cx, EY, ew/2 + .03, eh/2 + .03, 0, .08*P, .92*P); g.stroke(); }
+    else if (GY === 'sayu'){ ln(.22); g.beginPath(); g.moveTo(cx - ew/2 - .04, EY + .2); g.lineTo(cx + ew/2 + .04, EY + .2); g.stroke(); ln(.07, 'rgba(90,60,50,.55)'); g.beginPath(); g.arc(cx, EY - .05, ew/2 - .05, 1.15*P, 1.85*P); g.stroke(); } }
   // alis
   ln((v.f ? .12 : .17)*(W.bw ?? 1), v.brow);
   for (const s of [-1,1]){
@@ -4905,6 +4916,7 @@ function drawFX(g, v, X, blink, T){
     g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2)/2, (y1 + y2)/2 + cv, x2, y2); g.stroke();
   }
   // mulut
+  g.save(); g.translate(0, MY); g.scale(KM*(W.mk || 1), KM*(W.mk || 1)); g.translate(0, -MY);
   const M = X.m || ['c', .3, .15], mt = M[0];
   const inside = (path, tongue, teeth, w, h, top) => {
     path(); g.fillStyle = '#7a2430'; g.fill();
@@ -4929,6 +4941,7 @@ function drawFX(g, v, X, blink, T){
   else if (mt === 'tongue2'){ inside(() => { g.beginPath(); g.ellipse(0, MY + .05, .32, .26, 0, 0, P*2); }, false, false, .32, .26, MY + .31); ell(0, MY - .28, .2, .26, '#ff5d6e'); ln(.06); g.beginPath(); g.ellipse(0, MY - .28, .2, .26, 0, P*1.05, P*1.95); g.stroke(); }
   else if (mt === 'puff'){ ln(.1); g.beginPath(); for (let i = 0; i <= 4; i++) g.lineTo(-.18 + i*.09, MY + (i % 2 ? .04 : -.04)); g.stroke(); ln(.08); for (const s of [-1,1]){ g.beginPath(); g.arc(s*1.75, 2.6, .55, s > 0 ? -.35*P : .65*P, s > 0 ? .35*P : 1.35*P); g.stroke(); } }
 
+  g.restore();
   // tambahan di depan
   if (has('sweat')) drop(2.3, 5.0, 1.1);
   if (has('sweat2')) drop(-2.35, 4.4, .8);
@@ -4968,9 +4981,9 @@ function drawFX(g, v, X, blink, T){
 }
 function makeFace(head, d, i){
   const mix = (a, b, k) => { const c = new THREE.Color(a).lerp(new THREE.Color(b), k); return '#' + c.getHexString(); };
-  const iris = d.ghost ? '#5fd2ff' : IRIS[i % IRIS.length];
+  const iris = d.ghost ? '#5fd2ff' : (IRIS_TOKOH[d.id] || IRIS[i % IRIS.length]);
   const brow = d.hair === 'kerudung' ? '#3a2a22' : css(d.hairCol);
-  const v = {f:d.sex === 'Cewek', adult:!!d.adult, ghost:!!d.ghost, iris:mix(iris, 0xffffff, .25), irisD:mix(iris, 0x000000, .55), brow, skin:css(d.skin), w:d.wajah};
+  const v = {f:d.sex === 'Cewek', adult:!!d.adult, ghost:!!d.ghost, iris:mix(iris, 0xffffff, .25), irisD:mix(iris, 0x000000, .55), brow, skin:css(d.skin), w:{...(d.wajah || {}), gy:(d.wajah && d.wajah.gy) || GAYA_MATA[d.id]}};
   const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(FW*FS); c.height = Math.round(FH*FS); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
   const F = {v, open:mk(), shut:mk(), ex:null};
   const m = new THREE.MeshToonMaterial({map:F.open, gradientMap:ramp, transparent:true, opacity:d.ghost ? .7 : 1, polygonOffset:true, polygonOffsetFactor:-2, depthWrite:false});
