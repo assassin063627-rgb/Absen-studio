@@ -63,11 +63,17 @@ R("  if (ps === 'duduk' && J.spine.rotation.x < 0 && Math.abs(J.spine.rotation.y
 R("    for (const [sd, v] of [['L', gL], ['R', gR]]){ const h = J.hand?.[sd]; if (!h) continue;","    if (ud.jariFilm){ if (ud.jariFilm.L) gL = ud.jariFilm.L; if (ud.jariFilm.R) gR = ud.jariFilm.R; }\n    for (const [sd, v] of [['L', gL], ['R', gR]]){ const h = J.hand?.[sd]; if (!h) continue;")
 R("  const X0 = FX[ex], eyesOpen =","  if (ud.exMan){ const key = ex + '#' + JSON.stringify(ud.exMan); if (!FX[key]) FX[key] = {...(FX[ex] || FX.tenang), ...ud.exMan}; ex = key; }\n  const X0 = FX[ex], eyesOpen =")
 R("const SUN_DIR = new V3(-.5, 1, .42).normalize();","const SUN_DIR = new V3(-.5, 1, .42).normalize(); sun.userData.dir = SUN_DIR;")
-R("const wantP = M?.props || [],", "const wantP = (M?.props || []).concat(p.userData.propsTetap || []),")
+R("const wantP = M?.props || [],", "const wantP = (M?.props || []).filter(n => !(p.userData.buangProp || []).includes(n)).concat(p.userData.propsTetap || []),")
 R("ud.blendDur = Math.min(1.2, Math.max(.3, .22 + ang*.09 + Math.abs(dy)*.05 + dxz*.03 + rot*.2));", "ud.blendDur = (window.__peralihan ?? 1)*Math.min(1.2, Math.max(.3, .22 + ang*.09 + Math.abs(dy)*.05 + dxz*.03 + rot*.2));")
 R("  const km = k - (ud0.motK0 ?? 0);", "  if (ud0.filmT0 !== undefined) ud0.motK0 = (ud0.filmT0 + p.userData.phase)*(S.tp ?? 1);\n  const km = k - (ud0.motK0 ?? 0);")
 R("Math.sin(t*40)*.025*X.sh*V; J.head.rotation.z += Math.sin(t*33)*.012*X.sh;", "Math.sin(t*8)*.01*X.sh*V; J.head.rotation.z += Math.sin(t*6.5)*.005*X.sh;")
+# ---- kaos olahraga (Eps 4): varian tokoh <id>or, wajah/tinggi/watak ikut tokoh aslinya ----
+OR_IDS = [('arief', 23.0), ('rendy', 24.8), ('dhimas', 26.6), ('rahmat', 28.4)]
+R("\n\n// ---------- kakek & nenek", "\nfor (const [a, x] of " + json.dumps(OR_IDS) + "){ const b = CHARS.find(c => c.id === a); const o = {...b, id:a + 'or', group:'olahraga', name:b.name, role:'Siswa SMA, jam olahraga (kaos olahraga)', kind:'kasual', tie:false, noCollar:true, untucked:true, noBelt:true, top:0x2f6fc8, bottom:0x22304f, bottomD:0x1a253d, shoe:0xf4f4f0, sole:0xc4c4c4, pos:[x, 0], seragam:'Kaos olahraga biru, celana training biru tua, sepatu putih'};\n  if (a === 'rahmat'){ o.sandal = 0x2f6fd0; o.seragam = 'Kaos olahraga biru, celana training biru tua, sandal jepit biru'; } CHARS.push(o); }\n\n// ---------- kakek & nenek")
+R("const people = CHARS.map(() => null);", "for (const [a] of " + json.dumps(OR_IDS) + "){ const n = a + 'or'; ALIAS_WAJAH[n] = a; for (const M of [TINGGI, GAYA, GAYA_MATA, IRIS_TOKOH]) if (M[a] !== undefined) M[n] = M[a]; }\nconst people = CHARS.map(() => null);")
+exec(open(os.path.join(d,'hidup.py')).read())   # gerak hidup, mulut bicara ekspresif, wajah per tokoh
 mark="\nresize(); setShowAll(false); camera.position.copy"
+R(mark, "\nfor (const [a] of " + json.dumps(OR_IDS) + "){ const n = a + 'or'; for (const M of [WATAK_JALAN, WRX]) if (M[a] !== undefined) M[n] = M[a]; }" + mark)
 if mode=='gen':
     pre="\nconst SUARA = "+rd('suara.json')+";\nconst PUSTAKA = SUARA;\n"
     post="\nFILM = bangunFilm(PROYEK0);\nwindow.__film = {renderer, scene, camera, people, siapkan:filmSiapkan, frame:filmFrame, FILM, jpeg:q => renderer.domElement.toDataURL('image/jpeg', q || .9)};\n"
@@ -81,6 +87,7 @@ else:
     pre="\nconst PROYEK_BAWAAN = "+proj+";\n"
     if os.path.exists(os.path.join(d,'proyek-eps2.json')): pre+="const PROYEK_EPS2 = "+open(os.path.join(d,'proyek-eps2.json')).read().replace('<','\\u003c')+";\n"
     if os.path.exists(os.path.join(d,'proyek-eps3.json')): pre+="const PROYEK_EPS3 = "+open(os.path.join(d,'proyek-eps3.json')).read().replace('<','\\u003c')+";\n"
+    if os.path.exists(os.path.join(d,'proyek-eps4.json')): pre+="const PROYEK_EPS4 = "+open(os.path.join(d,'proyek-eps4.json')).read().replace('<','\\u003c')+";\n"
     import glob
     ed="\n".join(open(f).read() for f in sorted(glob.glob(os.path.join(d,'ed_*.js'))))
     _i=h.index('function makeProp(name, p){'); _j=h.index('\nfunction ',_i+10)

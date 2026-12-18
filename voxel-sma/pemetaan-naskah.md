@@ -698,3 +698,47 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Pensil "menggelinding" dibuat ulang sebagai benda berkunci-gerak (bukan gerakan `pensilgelinding` lama) supaya berhenti tepat di ujung sepatu.
 - Tombol "Buka Episode 3 bawaan" di menu dan panel proyek baru; nama audio E3_* ada di BAWAAN (ed_a.js).
 - Belum diverifikasi: audio tidak didengarkan, hanya diukur levelnya; sinkron bibir tiap kalimat tidak dicek satu-satu.
+
+## 23an. Animasi hidup, mulut bicara ekspresif, wajah per tokoh
+- `film/hidup.py` (dijalankan build.py): gaya mata & mulut untuk semua tokoh (`WAJAH_TOKOH`, gaya baru: tajam, teduh, tegas, bening, kecil, turun; warna bibir untuk tokoh perempuan dewasa), mulut bicara mengikuti emosi (`talkEx`, 4 tingkat buka + bentuk a/o/i/m), gestur bicara (`bicaraLayer`: angguk pada tekanan suku kata, badan condong, tangan menjelaskan saat berdiri bebas), napas & berat badan acak halus, follow-through kepala/punggung (`ikutLambat`).
+- `ed_a.js` `hitungVis()`: bentuk mulut dari warna suara tiap 1/24 detik; `pemutar.js` meneruskan `mulutA`/`mulutV`.
+- `film/build_tokoh.py <id>`: halaman satu tokoh lengkap dengan panel "Uji bicara" (→ `arief-lengkap.html`).
+- Mematikan: `window.__gestur = false` (tangan), `window.__ikut = false` (follow-through).
+
+## 23ao. Pendengar hidup, postur, jari, gaya jalan, suara ruangan, fokus kamera
+- Pendengar (`dengarLayer`, hidup.py): menatap pembicara (badan, kepala, mata), condong sedikit, mengangguk menyusul tekanan kata, badan bereaksi pada nada kalimat pembicara (dimarahi: mundur, bahu naik; lucu: ikut geli; sedih: kepala tertunduk-miring; dsb.). `pemutar.js filmDengar()` menentukan siapa mendengar siapa (`ud.dengar`) dan lawan bicara yang paling di depan pembicara (`ud.lawan`). Kontak mata dikurangi saat kamera dekat (close-up tetap menghadap kamera). Matikan: `window.__dengar = false`.
+- Postur berdiri (`sikapBerdiri`): pindah tumpuan kaki tiap 7–12 dtk, ganti sikap tangan (sedekap, di belakang, berkacak, saku…), sesekali menggaruk/memegang dagu/membetulkan kerah. Postur duduk (`sikapDuduk`): condong, bersandar, miring bergantian.
+- Jari (`jariAlami`): tiap jari melengkung sendiri-sendiri, sesekali mengetuk/menggosok ibu jari/mengepal pelan; terbuka saat menjelaskan.
+- Peralihan (`peralihanLayer`): duduk↔berdiri lebih lambat dengan badan condong dan tangan bertumpu paha; berbalik dengan kepala mendahului. Gerakan baru `memungut`. Gaya jalan per watak (`WATAK_JALAN`: canggung, percaya, berat, rapi, centil, tegap, lesu…).
+- Mulut membaca teks naskah (`visTeks`, suku kata → bentuk mulut, dipadankan ke energi suara); ekspresi berubah di tengah kalimat lewat `L.exk` (diatur di `arahan_eps3.py` `EXK`).
+- Suara: gema ruangan per adegan (`ruangGema`/`irRuang` di ed_a.js; luar ruang kering, kelas 0,75 dtk; timpa dengan `P.RUANG`), langkah kaki otomatis untuk semua tokoh berjalan (`otomatis.langkah='semua'`, volume 0,3). Musik tidak dipilihkan (menunggu pilihan pengguna).
+- Kamera: `renderSinema()` di pemutar.js, latar kabur (depth of field) hanya saat close-up (jarak target < `P.FOKUS.jarak` 4,5 m). Matikan: `P.FOKUS.aktif=false` atau `window.__fokus = false`.
+- `galeri-wajah.html`: 46 tokoh × (netral, senang, sedih, marah, 2 contoh bicara), dengan kotak pencarian.
+
+## 23ap. Sistem baju berlapis Arief (untuk game Godot)
+- `film/baju.js` + `film/baju_ui.html` + `film/build_baju.py` → `baju-preview.html`. Baju = SkinnedMesh terpisah (kain tabung superellipse) memakai pivot karakter sebagai tulang; `material.skinning=true` wajib di three r128.
+- Lapisan 1 dalam/bawahan, 2 luaran, 3 mantel/jubah, 4 aksesori; jarak antarlapisan default 1 cm (slider 0–3).
+- 4 set contoh: seragam, varsity, dokter, ksatria. GLB: `film/out/arief-*.glb` (13 tulang, SkinnedMesh per baju, bahan Standard).
+- Belum: uji impor Godot 4.4, sarung tangan buka-tutup, topi/rambut mengempis, 16 set sisanya, cape tanpa fisika.
+
+## 23aq. Rumah Arief + kampung (Eps 4)
+- Kode: `sekolah/src/kampung.js`, disisipkan ke `main.js` di penanda `/*@@KAMPUNG@@*/` (oleh `sekolah/build.py` dan `gabung/build.py`). Pratinjau: `rumah-arief.html` (tombol Malam, lokasi Kampung Arief / Rumah Arief / Kamar Arief / Ruang makan).
+- Asal kampung (30, 150) m dunia sekolah, di selatan jalan raya; jalan masuk dari jalan raya lewat gapura "RT 05 / RW 03" (x ≈ -8.5).
+- Rumah Arief 12 × 12,6 m, menghadap gang (+z), teras tegel kunci, atap genteng pelana + atap teras.
+  Ruang: tamu (depan kiri), kamar Arief (depan kanan, pintu di dinding belakang kamar membuka ke dalam kamar), ruang keluarga/makan (tengah), dapur, kamar mandi, kamar kakek-nenek, kamar ayah-ibu (belakang).
+- Titik penting (m dunia): pintu kamar (37.35, 145.4), tengah kamar (39.2, 147.7), kasur (41.03, 146.5), meja belajar (39.1, 149.25), meja makan (33.4, 143.2), gerbang (33.3, 155.9), teras (33, 151.3). API: `SEK.api.kampung.titik`.
+- Malam: kunci LOOK `lampu` (0..1) menyalakan lampu rumah, lampu jalan, tirai bercahaya, bulan & bintang; nilai antara meredupkan (untuk lampu berkedip Malik).
+- Tetangga: 9 rumah warga (cat, genteng, seng beda-beda), rumah batako setengah jadi, warung, toren, parabola, jemuran, motor, tiang listrik + kabel, polisi tidur, selokan. Vegetasi: pisang, bambu, pepaya, semak, ilalang, puring, pohon besar.
+
+## 23ar. Episode 4 "Kapten Tim Kelas Sepuluh" (film/arahan_eps4.py + eps4_adegan.py → proyek-eps4.json)
+- Urutan: hook (bola terangkat sendiri lalu masuk ring, 3,6 dtk) → lapangan basket sore (3,6–84 dtk) → rumah Arief malam (84–149 dtk): langit & bulan 6 dtk turun ke rumah, potong ke wide kamar dari sudut pintu. Total 149 dtk + 3 dtk pembuka saat render.
+- Suara: `film/suara_eps4/` (26 dialog + 5 efek: bola pantul, peluit, ketuk pintu, lampu kedip, suara malam), dipakai sebagai `suara/E4_*.mp3`. Efek disejajarkan ke titik bunyi di berkasnya (pantulan pertama 1,65 dtk, tiupan peluit 1,8 dtk, ketukan 1,95 dtk, kedip lampu 2,8 dtk). Suara malam diulang (loop) sepanjang adegan rumah. Tanpa musik.
+- Tokoh baru (varian kaos olahraga): `ariefor`, `rendyor`, `dhimasor`, `rahmator` (build.py, `OR_IDS`): kaos biru, celana training biru tua, sepatu putih; Rahmat sandal jepit biru. Wajah, tinggi, watak, gaya jalan ikut tokoh aslinya (ALIAS_WAJAH, TINGGI, GAYA, WATAK_JALAN, WRX). Nama di subtitle tetap "Arief", "Rendy", dst.
+- Mesin (pemutar.js): BENDA `basket` (bola oranye bergaris); opsi event `buangProp` (membuang benda bawaan gerakan, mis. kasur/pena pada `berbaring`, mejaGelas pada `tangantembus`); kunci LOOK `kamar` (0..1) hanya untuk lampu kamar Arief (kedip dan dimatikan), lewat `KAMPUNG.lampuKamar(f)` di kampung.js.
+- Bola: satu benda per adegan dengan kunci gerak tiap 1/24 dtk (lintasan parabola, pantulan, gelinding melambat); Malik menendang, mendorong dari bawah ring, membelokkan ke punggung Rahmat.
+- Malik samar sepanjang adegan lapangan (`HANTU.jendela`), di rumah mulai saat "Besok kukembalikan". Elsa & Umi duduk di bangku tepi lapangan membawa botol. 8 NPC lalu-lalang bolak-balik di tepi lapangan, 2 duduk di bangku lain, 2 berdiri mengobrol.
+- Rumah: Bu Melda mengetuk di pintu kamar, keluarga (Pak Doni, Kakek, Nenek) terlihat di meja makan saat bicara; pensil M ditaruh di meja belajar (sisipan huruf M); Arief main HP di tepi kasur; tangan Malik tembus HP; lampu kamar berkedip lalu dimatikan; Arief berbaring (`berbaring`, posisi (40.95, 147.3), tinggi .52), Malik duduk di ujung kasur menatap langit-langit.
+- Denah kamar (m dunia): kasur x 40.1–41.8 z 145.5–147.5 (kepala di z 145.5, tinggi .88), meja belajar x 38.4–40.0 z 148.9–149.6 (tinggi 1.09), kursi (39.25, 148.6), lemari x 36.4–37.1 z 147.9–149.5, kipas (37.0, 147.0), lampu (39.2, 3.05, 147.7). Ring basket kanan: (-22.48, 3.11, -32.5), tiang (-20.85, -32.5).
+- Menu: "🎬 Buka Episode 4 bawaan" (PROYEK_EPS4).
+- Video: `film/out/Absen-Eps4-Kapten-Tim-Kelas-Sepuluh.mp4` (1280×720, 24 fps).
+- Belum diverifikasi: audio tidak didengarkan (hanya diukur levelnya); sinkron bibir per kalimat tidak dicek satu-satu; close-up Malik (transparan) tetap terlihat berlapis karena bahan tembus pandang.

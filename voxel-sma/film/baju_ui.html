@@ -1,0 +1,48 @@
+<style>
+#uji{display:none!important}
+#info,h1,h1+p,header{display:none!important}
+#lemari{position:fixed;left:16px;top:16px;z-index:25;width:268px;background:rgba(255,255,255,.95);border-radius:14px;padding:12px 14px 14px;font:600 14px Nunito,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18);color:#1b2233;max-height:calc(100vh - 16px - 255px);overflow:auto}
+#lemari h3{font:600 18px Fredoka,system-ui,sans-serif;margin:0 0 8px}
+#lemari .set{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border:1px solid #d6dae3;border-radius:10px;background:#fff;color:#1b2233;font:inherit;cursor:pointer}
+#lemari .set small{display:block;font-weight:500;color:#5b6577;font-size:12px;margin-top:2px}
+#lemari .set.on{background:#1b2233;color:#fff;border-color:#1b2233}#lemari .set.on small{color:#c9d0de}
+#lemari label{display:flex;align-items:center;gap:6px;margin:5px 0;font-weight:500}
+#lemari input[type=range]{width:100%}
+#lemari .bag{font-size:12px;color:#5b6577;font-weight:600;margin:10px 0 2px}
+#lemari button.aksi{margin-top:10px;width:100%;padding:9px;border:0;border-radius:10px;background:#2a63c9;color:#fff;font:inherit;cursor:pointer}
+#lemari .cat{font-weight:500;font-size:12px;color:#5b6577;margin-top:8px;line-height:1.35}
+#lemari #lmTog{float:right;border:0;background:#e9edf5;color:#1b2233;border-radius:8px;padding:3px 10px;font:700 13px Nunito,system-ui;cursor:pointer}
+#lemari.tutup>:not(h3){display:none}#lemari.tutup{width:auto;max-height:none;padding:8px 12px}
+@media(max-width:700px){#lemari{width:calc(100vw - 32px);max-height:50vh}#lemari.tutup{width:auto}}
+</style>
+<div id="lemari">
+  <h3>Lemari Baju <button id="lmTog">Sembunyikan</button></h3>
+  <div id="lmSets"></div>
+  <div class="bag">Jarak antarlapisan: <span id="lmGapV">1</span> cm</div>
+  <input id="lmGap" type="range" min="0" max="3" step=".25" value="1">
+  <div class="bag">Lapisan yang ditampilkan</div>
+  <label><input type="checkbox" data-l="1" checked> Lapisan 1: dalaman &amp; celana</label>
+  <label><input type="checkbox" data-l="2" checked> Lapisan 2: luaran (jaket, tabard)</label>
+  <label><input type="checkbox" data-l="3" checked> Lapisan 3: mantel, jas, jubah</label>
+  <label><input type="checkbox" data-l="4" checked> Aksesori (dasi, belt, stetoskop)</label>
+  <button class="aksi" id="lmGlb">Unduh GLB untuk Godot</button>
+  <div class="cat" id="lmCat">Pose, gerak, dan ekspresi memakai panel di bawah. Coba Duduk, Jalan, Lab gerakan.</div>
+</div>
+<script>
+document.addEventListener('baju-siap', () => {
+  const B = window.__baju, wrap = document.getElementById('lmSets'), cat = document.getElementById('lmCat');
+  const daftar = [['', 'Polos (tanpa baju)', 'Tubuh Arief apa adanya']].concat(Object.entries(B.SETS).map(([id, s]) => [id, s.nama, s.info]));
+  const frame = () => { const q = B.root, h = q.position.clone(); h.y += 1.5; const G = window.__camGoal; G.tgt.copy(h); G.pos.set(h.x, h.y + .1, h.z + 6.2); G.t = 0; };
+  daftar.forEach(([id, nama, info]) => { const b = document.createElement('button'); b.className = 'set'; b.dataset.id = id; b.innerHTML = nama + '<small>' + info + '</small>'; b.onclick = () => { B.terapkan(id); wrap.querySelectorAll('.set').forEach(x => x.classList.toggle('on', x === b)); frame(); if (innerWidth < 700) tutup(true); }; wrap.appendChild(b); });
+  wrap.firstChild.classList.add('on');
+  const L = document.getElementById('lemari'), tog = document.getElementById('lmTog');
+  const tutup = t => { L.classList.toggle('tutup', t); tog.textContent = t ? 'Buka' : 'Sembunyikan'; };
+  tog.onclick = () => tutup(!L.classList.contains('tutup'));
+  window.__lmTutup = tutup;
+  document.getElementById('lmGap').oninput = e => { document.getElementById('lmGapV').textContent = e.target.value; B.setGap(+e.target.value); };
+  document.querySelectorAll('#lemari input[data-l]').forEach(c => c.onchange = () => B.lapisan(+c.dataset.l, c.checked));
+  document.getElementById('lmGlb').onclick = async () => {
+    try { const buf = await B.ekspor(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], {type:'model/gltf-binary'})); a.download = 'arief-' + (B.aktif() || 'polos') + '.glb'; a.click(); cat.textContent = 'GLB diunduh (' + Math.round(buf.byteLength/1024) + ' KB): tubuh Arief berangka + ' + (B.aktif() ? B.SETS[B.aktif()].nama : 'tanpa baju') + '.'; }
+    catch (e){ cat.textContent = 'Gagal mengekspor: ' + e.message; } };
+});
+</script>

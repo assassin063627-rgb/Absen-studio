@@ -79,5 +79,6 @@ def kedip_cahaya(kd):
 E_ = lambda *a, **k: None
 exec(open(os.path.join(d, 'eps2_adegan.py')).read())
 
+P.setdefault('otomatis', {})['langkah'] = 'semua'   # langkah kaki semua tokoh yang berjalan
 json.dump(P, open(os.path.join(d, 'proyek-eps2.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(EV), len(LINES), len(SH))

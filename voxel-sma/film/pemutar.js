@@ -63,13 +63,47 @@ function buatAngkot(){
 }
 // sinkron bibir: pengaturan bawaan (P.BIBIR) ditimpa pengaturan per dialog (L.ls)
 // mode: auto (ikut suara), pola (gerak bawaan), manual (kunci [waktu,tingkat]), mati (mulut diam)
+// bentuk mulut dari teks naskah: tiap suku kata (vokalnya) dibagikan ke rekaman menurut tenaga suara,
+// tiap frasa (dipisah koma/titik) dicocokkan ke potongan suara (dipisah jeda). m/b/p = bibir rapat sebentar.
+const VOK = {a:'a', i:'i', e:'e', o:'o', u:'u'};
+function sukuKata(teks){
+  const w = teks.replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/oo/g, 'u').replace(/ee|ea/g, 'i').replace(/[éè]/g, 'e');
+  return w.split(/(?:\.\.\.|…|[,.!?;:—–])+/).map(f => { const out = []; for (const kata of f.split(/[^a-z]+/).filter(Boolean)){ const c = kata.replace(/(ai|au|oi|ei)/g, m => m[0] + '_');
+      for (let j = 0; j < c.length; j++){ const v = VOK[c[j]]; if (!v) continue; const pre = c[j-1], nx = c.slice(j + 1).match(/^[^aiueo_]*/)[0];
+        out.push({v, lb:/[mbp]/.test(pre || ''), lt:!/[aiueo]/.test(c.slice(j + 1 + nx.length)) && /[mbp]$/.test(nx)}); } } return out; }).filter(f => f.length); }
+function visTeks(L){
+  const A = PUSTAKA[L.suara]; if (!A || !A.env || !L.teks) return null; const key = L.teks + '|' + (L.off || 0);
+  if (A._vt && A._vt.key === key) return A._vt.s;
+  const E = A.env, n = E.length, i0 = Math.max(0, Math.floor((L.off || 0)*24)), out = new Array(n).fill('-'), on = E.map(v => v >= .12);
+  const seg = []; let a = -1, gap = 0; for (let i = i0; i <= n; i++){ if (i < n && on[i]){ if (a < 0) a = i; gap = 0; } else if (a >= 0){ gap++; if (gap >= 3 || i === n){ seg.push([a, i - gap + 1]); a = -1; gap = 0; } } }
+  const fr = sukuKata(L.teks); if (!fr.length || !seg.length){ A._vt = {key, s:null, ix:null}; return null; }
+  const grup = fr.length === seg.length ? fr.map((f, j) => [f, [seg[j]]]) : [[fr.flat(), seg]];
+  const ix = new Array(n).fill(-1); let base = 0;
+  for (const [sk, sg] of grup){ let tot = 0; for (const [b, c] of sg) for (let i = b; i < c; i++) tot += Math.max(.02, E[i] - .08);
+    let cum = 0, last = -1; for (const [b, c] of sg) for (let i = b; i < c; i++){ const w = Math.max(.02, E[i] - .08), k = Math.min(sk.length - 1, Math.floor((cum + w/2)/tot*sk.length)); cum += w;
+      const sy = sk[k], first = k !== last, nk = Math.min(sk.length - 1, Math.floor((cum + .01)/tot*sk.length)); last = k;
+      out[i] = (first && sy.lb) || (nk !== k && sy.lt) ? 'm' : sy.v; ix[i] = base + k; } base += sk.length; }
+  for (let i = 0; i < n; i++) if (!on[i] && out[i] !== '-') out[i] = '-';
+  const s = out.join(''); A._vt = {key, s, ix}; return s; }
+// ekspresi berganti di tengah kalimat: L.exk = [[detik sejak awal kalimat | 'kata', 'ekspresi'], ...]
+function waktuKata(L, k){
+  if (typeof k === 'number') return k;
+  const bersih = L.teks.replace(/\([^)]*\)/g, ' '), j = bersih.toLowerCase().indexOf(String(k).toLowerCase()); if (j < 0) return 0;
+  const sebelum = sukuKata(bersih.slice(0, j)).flat().length, tot = Math.max(1, sukuKata(bersih).flat().length);
+  if (L.suara && visTeks(L)){ const A = PUSTAKA[L.suara], ix = A._vt.ix, i0 = Math.floor((L.off || 0)*24); for (let i = i0; i < ix.length; i++) if (ix[i] >= sebelum) return (i - i0)/24 - .08; }
+  return (L.dur || 1.5)*sebelum/tot;
+}
+function exkLine(id, t){
+  const L = FILM.LINES.find(L => L.id === id && L.exk && t >= L.t0 && t < L.t1 + .8); if (!L) return null;
+  let ex = null; for (const [k, e] of L.exk){ if (L._wk === undefined) L._wk = {}; const w = L._wk[k] ?? (L._wk[k] = waktuKata(L, k)); if (t >= L.t0 + w) ex = e; } return ex; }
 function bibirTingkat(L, t, g, G){
   const S = {mode:'auto', geser:0, peka:1, maks:2, ...(G || {}), ...(L.ls || {})}, tr = t - L.t0, ada = !!(L.suara && PUSTAKA[L.suara] && PUSTAKA[L.suara].env);
   if (S.mode === 'mati') return {bicara:false, lvl:0};
   if (S.mode === 'manual'){ let v = 0; for (const k of (S.kunci || [])) if (k[0] <= tr) v = k[1]; return {bicara:true, lvl:Math.min(v, S.maks)}; }
   if (S.mode === 'pola' || !ada) return {bicara:L.suara ? true : t < L.t1 - .15, lvl:undefined};
   const E = PUSTAKA[L.suara].env, i = Math.floor((tr + (L.off || 0) + (S.geser || 0))*24), v = Math.max(E[i] || 0, ((E[i-1] || 0) + (E[i+1] || 0))*.5), p = S.peka || 1;
-  return {bicara:true, lvl:Math.min(S.maks, v < (g ? .09 : .14)/p ? 0 : v < .42/p ? 1 : 2)};
+  const vs = (S.teks !== false && visTeks(L)) || PUSTAKA[L.suara].vis, vz = vs ? vs[i] || '-' : 'a', a = Math.max(0, Math.min(1, (v*p - .1)/.62))*Math.min(1, (S.maks || 2)/2);
+  return {bicara:true, lvl:Math.min(S.maks, v < (g ? .09 : .14)/p ? 0 : v < .42/p ? 1 : 2), a, vz};
 }
 function jalanMulus(J){
   if (J._w) return J._w;
@@ -114,17 +148,17 @@ function filmTerapkan(t){
     if (s.duduk){ ud.pose = 'duduk'; ud.kursiSek = true; } else { ud.kursiSek = false; if (s.pose) ud.pose = s.pose; else delete ud.pose; }
     if (s.jalan && t < s.jalan.t1) ud.pose = s.jalan.gaya;
     ud.propsTetap = (s.tas || (s.bp && s.bp.length)) ? [...(s.tas ? ['ransel'] : []), ...(s.bp || [])] : null; ud.filmT0 = s._tp ?? ad[1];
-    { const ne = s.expr || 'netral'; if (ud._exCur !== undefined && ud._exCur !== ne && Math.abs(t - (ud._exLt ?? t)) < .5){ ud._exPrev = ud._exCur; ud._exT = t; } ud._exCur = ne; ud._exLt = t;
+    { const ne = exkLine(id, t) || s.expr || 'netral'; if (ud._exCur !== undefined && ud._exCur !== ne && Math.abs(t - (ud._exLt ?? t)) < .5){ ud._exPrev = ud._exCur; ud._exT = t; } ud._exCur = ne; ud._exLt = t;
       const a = ud._exT !== undefined ? (t - ud._exT)/.4 : 1; ud.exMix = a >= 0 && a < 1 && ud._exPrev !== ne ? {from:ud._exPrev, a:a*a*(3 - 2*a)} : null; }
-    ud.expr = s.expr || 'netral';
+    ud.expr = ud._exCur || s.expr || 'netral';
     ud.kepDiam = s.kd || null; ud.gzFilm = s.gz ? s.gz.slice() : null; ud.kepFilm = s.kp ? s.kp.slice() : null; ud.badanFilm = s.bd || 0;
     { const m = {...(s.mt || {}), ...(s.fx || {})}; ud.exMan = Object.keys(m).length ? m : null; }
-    ud.jariFilm = s.jr || null;
+    ud.jariFilm = s.jr || null; ud.buangProp = s.buangProp || null;
     { const A = s.ang, o = {}; if (A){ if (A.aR){ o.shR = [-A.aR.d, A.aR.p, -A.aR.s]; o.elR = [-A.aR.t, 0, 0]; } if (A.aL){ o.shL = [-A.aL.d, -A.aL.p, A.aL.s]; o.elL = [-A.aL.t, 0, 0]; }
       if (A.kR){ o.hipR = [-A.kR.d, 0, -A.kR.s]; o.kneeR = [A.kR.t, 0, 0]; } if (A.kL){ o.hipL = [-A.kL.d, 0, A.kL.s]; o.kneeL = [A.kL.t, 0, 0]; } } ud.lmbFilm = o; }
     { const L = FILM.LINES.find(L => L.id === id && t >= L.t0 && t < L.t1);
-      if (L){ const r = bibirTingkat(L, t, ud.lvlFilm ?? 0, FILM.P.BIBIR); ud.bicara = r.bicara; ud.lvlFilm = r.lvl; } else { ud.bicara = false; ud.lvlFilm = undefined; } }
-    if (s.mu != null){ ud.bicara = true; ud.lvlFilm = s.mu === 'a' ? undefined : s.mu; }
+      if (L){ const r = bibirTingkat(L, t, ud.lvlFilm ?? 0, FILM.P.BIBIR); ud.lineT0 = L.t0; ud.bicara = r.bicara; ud.lvlFilm = r.lvl; ud.mulutA = r.a; ud.mulutV = r.vz; } else { ud.bicara = false; ud.lvlFilm = undefined; ud.mulutA = undefined; } }
+    if (s.mu != null){ ud.bicara = true; ud.lvlFilm = s.mu === 'a' ? undefined : s.mu; ud.mulutA = undefined; }
   }
   // hantu (Malik): hanya terlihat samar saat bicara, memudar masuk/keluar, dengan sedikit asap
   { const H = FILM.P.HANTU, p = H && people[FILM.idx[H.id]]; HANTU_K = 0;
@@ -179,10 +213,10 @@ function filmKamera(t){
 
 // ---------- pencahayaan & warna adegan (kunci waktu P.LOOK, peralihan halus) ----------
 let LOOK0 = null;
-const LOOK_KEYS = ['sunI', 'sunC', 'hemiI', 'hemiC', 'hemiG', 'bg', 'exp', 'az', 'el'], LOOK_WARNA = new Set(['sunC', 'hemiC', 'hemiG', 'bg']);
+const LOOK_KEYS = ['sunI', 'sunC', 'hemiI', 'hemiC', 'hemiG', 'bg', 'exp', 'az', 'el', 'lampu', 'kamar'], LOOK_WARNA = new Set(['sunC', 'hemiC', 'hemiG', 'bg']);
 const warnaHex = c => '#' + c.getHexString();
 function lookDasar(){ const a = SEK.api, d = a.sun.userData.dir;
-  return {sunI:a.sun.intensity, sunC:warnaHex(a.sun.color), hemiI:a.hemi.intensity, hemiC:warnaHex(a.hemi.color), hemiG:warnaHex(a.hemi.groundColor), bg:warnaHex(scene.background), exp:renderer.toneMappingExposure, az:Math.atan2(d.x, d.z)*180/Math.PI, el:Math.asin(d.y/d.length())*180/Math.PI, fogC:scene.fog ? warnaHex(scene.fog.color) : '#cfe7f2'}; }
+  return {sunI:a.sun.intensity, sunC:warnaHex(a.sun.color), hemiI:a.hemi.intensity, hemiC:warnaHex(a.hemi.color), hemiG:warnaHex(a.hemi.groundColor), bg:warnaHex(scene.background), exp:renderer.toneMappingExposure, az:Math.atan2(d.x, d.z)*180/Math.PI, el:Math.asin(d.y/d.length())*180/Math.PI, lampu:0, kamar:1, fogC:scene.fog ? warnaHex(scene.fog.color) : '#cfe7f2'}; }
 function lookCampur(a, b, u){ const o = {...a}; for (const k of LOOK_KEYS) o[k] = LOOK_WARNA.has(k) ? '#' + new THREE.Color(a[k]).lerp(new THREE.Color(b[k]), u).getHexString() : a[k] + (b[k] - a[k])*u; return o; }
 function lookPada(t){
   if (!LOOK0) LOOK0 = lookDasar();
@@ -194,6 +228,8 @@ function filmLook(t){
   const s = lookPada(t), a = SEK.api, r = Math.PI/180;
   a.sun.intensity = s.sunI; a.sun.color.set(s.sunC); a.hemi.intensity = s.hemiI; a.hemi.color.set(s.hemiC); a.hemi.groundColor.set(s.hemiG); renderer.toneMappingExposure = s.exp;
   scene.background.set(s.bg); if (scene.fog){ const f = new THREE.Color(LOOK0.fogC), b0 = new THREE.Color(LOOK0.bg), b1 = new THREE.Color(s.bg); f.r = Math.min(1, Math.max(0, f.r + b1.r - b0.r)); f.g = Math.min(1, Math.max(0, f.g + b1.g - b0.g)); f.b = Math.min(1, Math.max(0, f.b + b1.b - b0.b)); scene.fog.color.copy(f); }
+  // lampu malam kampung (rumah Arief): 0 = mati/siang, 1 = menyala; nilai antara untuk redup/kedip
+  const kp = a.kampung; if (kp){ const on = s.lampu > .01; if (on !== kp._on){ kp.malam(on); kp._on = on; } if (on){ kp.redupLampu(s.lampu); if (kp.lampuKamar) kp.lampuKamar(s.kamar ?? 1); } }
   const d = a.sun.userData.dir; d.set(Math.cos(s.el*r)*Math.sin(s.az*r), Math.sin(s.el*r), Math.cos(s.el*r)*Math.cos(s.az*r)).normalize();
 }
 
@@ -251,6 +287,43 @@ function filmLensa(t){
   if (Math.abs(s.zoom - 1) > .004){ camera.fov = Math.min(120, Math.max(5, camera.fov*s.zoom)); camera.updateProjectionMatrix(); }
 }
 
+// ---------- fokus kamera: latar (dan latar depan) kabur saat shot dekat, subjek tajam. P.FOKUS = {aktif, kuat, jarak} ----------
+let DOF = null;
+const _fv = new THREE.Vector3();
+// titik fokus = kepala tokoh yang tampak di layar: pembicara didahulukan, lalu yang paling dekat & paling tengah
+function titikFokus(){ camera.updateMatrixWorld(); let best = null, bs = 1e9;
+  people.forEach(p => { if (!p || !p.visible || p.userData.def?.ghost) return; const J = p.userData.J; if (!J) return; J.head.getWorldPosition(_fv); _fv.y += .12*(FILM.S || 1.6);
+    _fv.applyMatrix4(camera.matrixWorldInverse); const z = -_fv.z; if (z < camera.near) return; _fv.applyMatrix4(camera.projectionMatrix);
+    if (Math.abs(_fv.x) > 1.05 || Math.abs(_fv.y) > 1.1) return; const sc = z*(1 + .8*Math.abs(_fv.x))*(p.userData.bicara ? .6 : 1); if (sc < bs){ bs = sc; best = z; } });
+  return best; }
+function renderSinema(){
+  const O = FILM.P.FOKUS || {}, S = FILM.S || 1.6, fd = titikFokus(), jauh = O.jarak ?? 4.5;
+  if (!(fd > 0)){ renderer.render(scene, camera); return; }
+  const kuat = (O.aktif === false || window.__fokus === false) ? 0 : Math.max(0, Math.min(1, (jauh - fd/S)/2.5))*(O.kuat ?? 1);
+  if (kuat < .04){ renderer.render(scene, camera); return; }
+  const sz = renderer.getDrawingBufferSize(new THREE.Vector2()), w = sz.x, h = sz.y;
+  if (!DOF || DOF.w !== w || DOF.h !== h){
+    if (DOF){ DOF.c.dispose(); DOF.d.dispose(); }
+    const c = renderer.capabilities.isWebGL2 ? new THREE.WebGLMultisampleRenderTarget(w, h) : new THREE.WebGLRenderTarget(w, h); c.texture.encoding = renderer.outputEncoding;
+    const d = new THREE.WebGLRenderTarget(Math.ceil(w/2), Math.ceil(h/2)); d.depthTexture = new THREE.DepthTexture(); d.depthTexture.type = THREE.UnsignedIntType;
+    const m = new THREE.ShaderMaterial({uniforms:{tC:{value:c.texture}, tD:{value:d.depthTexture}, n:{value:.1}, f:{value:100}, fz:{value:5}, R:{value:6}, res:{value:new THREE.Vector2(w, h)}},
+      vertexShader:'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader:`uniform sampler2D tC, tD; uniform float n, f, fz, R; uniform vec2 res; varying vec2 vU;
+        float lin(vec2 u){ float z = texture2D(tD, u).x*2. - 1.; return 2.*n*f/(f + n - z*(f - n)); }
+        float coc(float z){ float e = z > fz ? (z - fz)/fz : (fz - z)/z; return clamp((e - .35)*1.2, 0., 1.); }
+        void main(){ float c0 = coc(lin(vU)), r = c0*R; vec4 acc = texture2D(tC, vU); float ws = 1.;
+          if (r > .5){ for (int i = 1; i < 32; i++){ float fi = float(i), a = fi*2.39996, d = sqrt(fi/31.)*r; vec2 o = vec2(cos(a), sin(a))*d/res, u = vU + o;
+              float cs = coc(lin(u))*R, wt = clamp(cs - d + 1., 0., 1.); acc += texture2D(tC, u)*wt; ws += wt; } }
+          gl_FragColor = acc/ws; }`, depthTest:false, depthWrite:false});
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; const qs = new THREE.Scene(); qs.add(q);
+    DOF = {w, h, c, d, m, qs, qc:new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), dm:new THREE.MeshBasicMaterial({colorWrite:false})};
+  }
+  const prev = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate;
+  renderer.setRenderTarget(DOF.c); renderer.clear(); renderer.render(scene, camera);
+  renderer.shadowMap.autoUpdate = false; scene.overrideMaterial = DOF.dm; renderer.setRenderTarget(DOF.d); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = au;
+  const U = DOF.m.uniforms; U.n.value = camera.near; U.f.value = camera.far; U.fz.value = fd; U.R.value = kuat*(O.maks ?? 5)*h/720; U.res.value.set(w, h);
+  renderer.setRenderTarget(prev); renderer.render(DOF.qs, DOF.qc);
+}
 // ---------- benda bebas di adegan (kotak, bola, silinder, kerucut) ----------
 let BENDA = null;
 function bendaTekstur(huruf, dasar){ const c = document.createElement('canvas'); c.width = 256; c.height = 256; const q = c.getContext('2d'); q.fillStyle = dasar; q.fillRect(0, 0, 256, 256);
@@ -267,6 +340,12 @@ function bendaBentuk(b){ const [w, h, d] = b.ukuran; const S = FILM.S; let g;
     const a = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), new THREE.MeshStandardMaterial({color:'#e4a64a', roughness:.9})); a.scale.set(.55, .3, .45); a.position.set(.1, .17, .05); gr.add(a);
     const p = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .06, 18), new THREE.MeshStandardMaterial({color:'#f4efe4', roughness:.6})); p.position.y = -.28; p.scale.set(1.2, 1, 1.2); gr.add(p);
     gr.traverse(m => { if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); return gr; }
+  if (b.bentuk === 'basket'){ const c = document.createElement('canvas'); c.width = 256; c.height = 128; const q = c.getContext('2d'); q.fillStyle = b.warna || '#d8662a'; q.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 900; i++){ q.fillStyle = 'rgba(80,30,10,' + (Math.random()*.12) + ')'; q.fillRect(Math.random()*256, Math.random()*128, 2, 2); }
+    q.strokeStyle = '#1e140f'; q.lineWidth = 4; q.beginPath(); q.moveTo(0, 64); q.lineTo(256, 64); q.stroke(); for (const x of [64, 192]){ q.beginPath(); q.moveTo(x, 0); q.lineTo(x, 128); q.stroke(); }
+    for (const x of [0, 128]){ q.beginPath(); q.ellipse(x + 64, 64, 46, 64, 0, 0, Math.PI*2); q.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), new THREE.MeshStandardMaterial({map:t, roughness:.75})); m.castShadow = true; m.receiveShadow = true;
+    const gr = new THREE.Group(); gr.add(m); return gr; }
   if (b.bentuk === 'bola') g = new THREE.SphereGeometry(.5, 20, 14); else if (b.bentuk === 'silinder') g = new THREE.CylinderGeometry(.5, .5, 1, 20); else if (b.bentuk === 'kerucut') g = new THREE.ConeGeometry(.5, 1, 20); else g = new THREE.BoxGeometry(1, 1, 1);
   const m = new THREE.Mesh(g, b.tanpaCahaya ? new THREE.MeshBasicMaterial({color:b.warna || '#c0702a'}) : new THREE.MeshStandardMaterial({color:b.warna || '#c0702a', roughness:.7})); m.castShadow = !b.tanpaCahaya; m.receiveShadow = !b.tanpaCahaya; return m; }
 function filmBenda(t){
@@ -298,14 +377,26 @@ function filmFrame(t, opsi){
   FREEZE = t;
   if (t < _tAkhir || t - _tAkhir > .25) people.forEach(p => { if (p){ p.userData.from = null; p.userData.snap = null; p.userData.lastPs = undefined; } });   // loncat waktu: tanpa peleburan gerak lama
   _tAkhir = t;
-  filmTerapkan(t); hantuAsap(t); if (!opsi.tanpaKamera){ filmKamera(t); filmLensa(t); }
+  filmTerapkan(t); hantuAsap(t); filmDengar(t); if (!opsi.tanpaKamera){ filmKamera(t); filmLensa(t); }
   people.forEach(p => { if (!p || !p.visible) return; { const WK = FILM.P.WAJAH, cid = CHARS[people.indexOf(p)].id, WC = WK && WK.char && WK.char[cid] || {}; window.__wk = WK ? {kedip:WC.kedip ?? WK.kedip ?? 1, dur:WK.dur ?? .13, lirik:WC.lirik ?? WK.lirik} : null; }
   { const AN = FILM.P.ANIM, kc = AN ? (AN.kecAll ?? 1)*((AN.kec || {})[CHARS[people.indexOf(p)].id] ?? 1) : 1; if (kc !== 1){ if (p.userData.filmT0 !== undefined) p.userData.filmT0 *= kc; animate(p, t*kc); } else animate(p, t); }
     { const KT = kurvaGrup(CHARS[people.indexOf(p)].id, t), ud = p.userData; if (ud._sc0 === undefined) ud._sc0 = p.scale.x; if (KT){ const S = FILM.S; p.position.x += (KT.px || 0)*S; p.position.y += (KT.py || 0)*S; p.position.z += (KT.pz || 0)*S; p.rotation.y += (KT.ry || 0)*Math.PI/180; p.scale.setScalar(ud._sc0*(KT.skala ?? 1)); } else if (p.scale.x !== ud._sc0) p.scale.setScalar(ud._sc0); } if (p.userData.kursiSek && p.userData.props?.kursi) p.userData.props.kursi.visible = false; if (p.userData.J.rok) rokUpdate(p.userData.J); });
   filmLook(t); { const KL = kurvaGrup('cahaya', t); if (KL && KL.eksposur) renderer.toneMappingExposure = Math.max(.05, renderer.toneMappingExposure + KL.eksposur); } filmCuaca(t); filmBenda(t);
   SEK.api.update(true);
   if (opsi.sebelum) opsi.sebelum();
-  renderer.render(scene, camera);
+  renderSinema();
+}
+// siapa mendengarkan siapa: tiap tokoh yang tidak bicara menyimak pembicara terdekat (maks 7 m); pembicara menatap pendengar terdekat
+function filmDengar(t){
+  const vis = people.filter(p => p && p.visible && !p.userData.def.ghost), spk = vis.filter(p => p.userData.bicara), R = 7*(FILM.S || 1.6);
+  for (const p of vis){ const u = p.userData; u.dengar = null; u.lawan = null;
+    const pool = u.bicara ? vis.filter(q => q !== p && !q.userData.bicara) : spk.filter(q => q !== p); let best = null, bd = R;
+    for (const q of pool){ const d = p.position.distanceTo(q.position); if (d < bd){ bd = d; best = q; } }
+    if (!best) continue;
+    if (u.bicara){ let bs = .9; for (const q of pool){ if (p.position.distanceTo(q.position) > R*.7) continue;   // yang paling ada di depan pembicara (ikut arah hadap dari sutradara)
+        let y = Math.atan2(q.position.x - p.position.x, q.position.z - p.position.z) - p.rotation.y; y = Math.abs(Math.atan2(Math.sin(y), Math.cos(y))); if (y < bs){ bs = y; u.lawan = q; } } }
+    else u.dengar = {q:best, t0:best.userData.lineT0 ?? t, kat:KAT_EX[best.userData.expr] || ''};
+  }
 }
 function filmSiapkan(w, h){
   if (!SEK.api){ CHARS.forEach((_, i) => build(i)); bangunSekolahDiSini(); }

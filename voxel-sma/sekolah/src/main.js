@@ -340,7 +340,7 @@ const T = (nama, o) => tpl('T.' + nama, g => g.add(TAMU.buildOther(nama.split(':
 function put(t, x, z, ry, y, s){ t.list.push(FR.clone().multiply(M4(x, y ?? FL, z, 0, ry || 0, 0, s || 1))); }
 // tempel di dinding: titik tengah benda di ketinggian yc (dari lantai FL)
 function tempel(t, x, z, ry, yc, s){ s = s || 1; const cy0 = (t.bb.min.y + t.bb.max.y)/2; put(t, x, z, ry, FL + yc - cy0*s, s); }
-const LUAR = /^(gerbang|gazebo|bangkutaman|lampuTaman|tiangBendera|ringBasket|netVoli|pengumuman|sepeda|rakSepeda|pohonS|semak|bunga|lavender|sampah|bangkukelas|T\.kipasberdiri)/;
+const LUAR = /^(gerbang|gazebo|bangkutaman|lampuTaman|tiangBendera|ringBasket|netVoli|pengumuman|sepeda|rakSepeda|pohonS|semak|bunga|lavender|sampah|bangkukelas|T\.kipasberdiri|T\.pagar|kp\.)/;
 function terbitkanPerabot(){
   for (const k in TPL){
     const t = TPL[k]; if (!t.list.length) continue;
@@ -1130,6 +1130,7 @@ frame(36, 10, 0, () => {
   for (let i = 0; i < 7; i++){ frame(-56, 21.5, Math.PI/2, () => put(bk, LK*i + 6.5, 1.15, Math.PI, FL, .9)); frame(56, -45, -Math.PI/2, () => put(bk, LK*i + 6.5, 1.15, Math.PI, FL, .9)); frame(-33.25, -50, 0, () => put(bk, LK*i + 6.5, 1.15, Math.PI, FL, .9)); }
 }
 
+/*@@KAMPUNG@@*/
 gabungkan(); terbitkanPerabot();
 scene.traverse(o => { if (o.isInstancedMesh && !o.instanceColor) o.instanceColor = putihInstans(o.count); });
 
@@ -1171,7 +1172,11 @@ const TEMPAT = [
   {id:'masjiddalam', label:'Dalam masjid', ruang:'masjid', atap:'masjid', az:.6},
   {id:'taman', label:'Taman sekolah', t:[-34, 0, 1], d:52, el:.62, az:-.6},
   {id:'basket', label:'Lapangan basket', t:[-35, 0, -32.5], d:48, el:.55, az:.2},
-  {id:'voli', label:'Lapangan voli', t:[36, 0, -31], d:42, el:.8, az:2.3}
+  {id:'voli', label:'Lapangan voli', t:[36, 0, -31], d:42, el:.8, az:2.3},
+  {id:'kampung', label:'Kampung Arief', t:[36, 0, 152], d:60, el:.5, az:.25},
+  {id:'rumahArief', label:'Rumah Arief', t:[36, 1, 148], d:24, el:.32, az:.35},
+  {id:'kamarArief', label:'Kamar Arief', ruang:'kamarArief', atap:'rumahArief'},
+  {id:'ruangMakan', label:'Ruang makan', ruang:'ruangMakan', atap:'rumahArief'}
 ];
 const RID = {}; RUANG.forEach(r => RID[r.id] = r);
 function arahLuar(r){ // dari tengah ruang ke arah selasar/luar
@@ -1215,7 +1220,7 @@ if (EMB){
     if (m.color && !m.isSpriteMaterial) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); m.needsUpdate = true; }); });
   ubahWarna(); LABEL.visible = false; setAtap(null);
   let nObj = 0;
-  return {S, FL, RUANG, RID, TPL, LAYER, TEMPAT, LABEL, root, setAtap, kameraUntuk, hemi:hemiS, sun,
+  return {S, FL, RUANG, RID, TPL, LAYER, TEMPAT, LABEL, root, setAtap, kameraUntuk, hemi:hemiS, sun, kampung:KAMPUNG,
     update(force){ aturBayangan(); perbaruiPohon(force); skalaLabel(); let n = 0; scene.traverse(() => n++); if (n !== nObj){ nObj = n; ubahWarna(); } }};
 }
 const bar = document.getElementById('tempat');
@@ -1236,7 +1241,13 @@ function loop(){
 }
 loop();
 document.getElementById('muat').remove();
-window.__sek = {fokus, RUANG, TPL, LAYER, camera, ctl, setAtap, renderer, scene, S,
+// tombol siang/malam (kampung)
+{ const bm = document.createElement('button'); bm.textContent = 'Malam'; bm.setAttribute('aria-pressed', 'false'); bAtap.parentNode.insertBefore(bm, bAtap);
+  let mlm = false; bm.onclick = () => { mlm = !mlm; bm.setAttribute('aria-pressed', mlm); bm.classList.toggle('on', mlm); aturMalam(mlm); }; }
+function aturMalam(on){ KAMPUNG.malam(on); scene.background.set(on ? '#0c1630' : '#b9def2'); scene.fog.color.set(on ? '#0c1630' : '#cfe7f2');
+  hemiS.intensity = on ? .2 : .78; hemiS.color.set(on ? '#8aa0d8' : '#e4f2ff'); hemiS.groundColor.set(on ? '#20263a' : '#8f9b72');
+  sun.intensity = on ? .28 : 1.3; sun.color.set(on ? '#a9bcff' : '#fff0d6'); renderer.toneMappingExposure = on ? 1.1 : .9; }
+window.__sek = {fokus, RUANG, TPL, LAYER, LABEL, camera, ctl, setAtap, renderer, scene, S, kampung:KAMPUNG, aturMalam,
   lompat(id){ fokus(id); if (anim){ camera.position.copy(anim.pb); ctl.target.copy(anim.b); anim = null; } ctl.update(); aturBayangan(); perbaruiPohon(true); skalaLabel(); renderer.render(scene, camera); },
   render(){ ctl.update(); aturBayangan(); perbaruiPohon(true); skalaLabel(); renderer.render(scene, camera); }};
 };

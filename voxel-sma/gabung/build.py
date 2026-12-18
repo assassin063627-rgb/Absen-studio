@@ -5,7 +5,7 @@ r=lambda p: open(os.path.join(root,p)).read()
 h=r('index.html')
 def R(a,b):
     global h; n=h.count(a); assert n==1,(a[:70],n); h=h.replace(a,b)
-lib=''.join('<script>\n'+r('sekolah/src/'+f)+'\n</script>\n' for f in ['lib_perabot.js','lib_tamu.js','lib_pohon.js','main.js'])
+lib=''.join('<script>\n'+(r('sekolah/src/'+f).replace('/*@@KAMPUNG@@*/', r('sekolah/src/kampung.js')) if f=='main.js' else r('sekolah/src/'+f))+'\n</script>\n' for f in ['lib_perabot.js','lib_tamu.js','lib_pohon.js','main.js'])
 R('<script>\n{\nconst V = 0.1;', lib+'<script>\n{\nconst V = 0.1;')
 R("!p.userData.ramai){ ps = 'diam'", "!p.userData.ramai && !p.userData.sekolah){ ps = 'diam'")
 R("shown().forEach(p => { animate(p, t); if (p.userData.J.rok) rokUpdate(p.userData.J); });",

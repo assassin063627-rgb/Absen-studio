@@ -76,5 +76,15 @@ def kedip_cahaya(kd):
 E_ = lambda *a, **k: None
 exec(open(os.path.join(d, 'eps3_adegan.py')).read())
 
+# ekspresi berganti di tengah kalimat, mengikuti arahan dua-emosi di naskah ('kata' = mulai berganti di kata itu)
+EXK = {'E3_Rahmat_2': [[0, 'kesal'], ['gendut', 'malu']], 'E3_Rahmat_3': [[0, 'kesal'], ['fat!', 'terbata'], ['big', 'malu']],
+  'E3_Arief_4': [[0, 'canggung'], ['Kesenggol', 'malu']], 'E3_Bu_bela_4': [[0, 'menyindir'], ['Bukan', 'bangga']],
+  'E3_Bu_mela_2': [[0, 'tersinggung'], ['Sastra itu jiwa', 'tegas']], 'E3_Arief_5': [[0, 'ragu'], ['perasaan', 'lesu']],
+  'E3_Arief_6': [[0, 'senyumtipis'], ['Makasih', 'lega']], 'E3_Dhimas_3': [[0, 'jahil'], ['hungry', 'tahantawa']],
+  'E3_Rahmat_1': [[0, 'takut'], ['bangku', 'pucat']], 'E3_Umi_1': [[0, 'senyumtipis'], ['bilang', 'peduli']],
+  'E3_Pak_mariyadi_2': [[0, 'gugup'], ['Iya, tikus', 'ngarangalasan']]}
+for L_ in P['LINES']:
+    if L_.get('suara') in EXK: L_['exk'] = EXK[L_['suara']]
+P.setdefault('otomatis', {})['langkah'] = 'semua'   # langkah kaki semua tokoh yang berjalan
 json.dump(P, open(os.path.join(d, 'proyek-eps3.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(EV), len(LINES), len(SH))
