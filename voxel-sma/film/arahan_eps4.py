@@ -36,7 +36,7 @@ exec(open(os.path.join(d, 'eps4_adegan.py')).read())
 # ekspresi berganti di tengah kalimat, mengikuti arahan dua-emosi di naskah ('kata' = mulai berganti di kata itu)
 EXK = {'E4_Dhimas_1': [[0, 'jahil'], ['Gue', 'sombong']], 'E4_Dhimas_2': [[0, 'heran'], ['nyulap', 'curiga']],
   'E4_Dhimas_3': [[0, 'santai'], ['Itu', 'meledek']], 'E4_Rahmat_1': [[0, 'takut'], ['kiper', 'polos']],
-  'E4_Rendy_1': [[0, 'datar'], ['Nggak', 'geli']], 'E4_Rendy_2': [[0, 'kagum'], ['jago', 'heboh']],
+  'E4_Rendy_1': [[0, 'datar'], ['Nggak', 'geli']], 'E4_Rendy_2': [[0, 'kagum'], ['jago', 'antusias']],
   'E4_Arief_3': [[0, 'bingung'], ['beruntung', 'canggung']], 'E4_Malik_1': [[0, 'girang'], ['kapten', 'bangga']],
   'E4_Rahmat_2': [[0, 'kaget'], ['nimpuk', 'protes']], 'E4_Rahmat_3': [[0, 'kesal'], ['nimpuk', 'ngotot']],
   'E4_Umi_1': [[0, 'keibuan'], ['ya', 'senyumtipis']], 'E4_Elsa_1': [[0, 'heran'], ['Arief', 'datar']],

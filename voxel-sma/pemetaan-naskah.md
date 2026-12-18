@@ -742,3 +742,8 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Menu: "🎬 Buka Episode 4 bawaan" (PROYEK_EPS4).
 - Video: `film/out/Absen-Eps4-Kapten-Tim-Kelas-Sepuluh.mp4` (1280×720, 24 fps).
 - Belum diverifikasi: audio tidak didengarkan (hanya diukur levelnya); sinkron bibir per kalimat tidak dicek satu-satu; close-up Malik (transparan) tetap terlihat berlapis karena bahan tembus pandang.
+
+### 23ar-b. Perbaikan render Eps 4
+- Render worker 1 crash di t≈31,5: ekspresi EXK `heboh` (E4_Rendy_2) tidak ada di daftar ekspresi → `drawFace` membaca `bd[0]` dari undefined. Diganti `antusias`. Studio dan app dibangun ulang.
+- Pelajaran: sebelum render, cek semua nama ekspresi di EXK/expr terhadap daftar FX (417 nama + 7 dasar).
+- MP4: film/out/Absen-Eps4-Kapten-Tim-Kelas-Sepuluh.mp4, 1280x720, 152 dtk (3 dtk kredit + 149 dtk film).
