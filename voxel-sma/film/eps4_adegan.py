@@ -336,8 +336,8 @@ S(56.5, 58.9, sc, 'tetap', [[-26.0, 1.2, -24.5], [-25.8, 1.05, -22.45], 38, [-25
 BD = (-29.4, -27.4)
 E(54.5, 'budi', sc, 1, pos=list(POS['budi']), ry=PI/2, pose=None, expr='serius', sembunyi=False, bp=['bukuKiri'])
 E(54.6, 'budi', sc, 2, jalanSpec={'pts': [list(POS['budi']), [-33.0, -25.6], list(BD)], 'v': 2.0, 'ryAkhir': hadap(BD, POS['rahmator']), 'gaya': 'jalan'})
-TP_ = 59.7
-E(TP_ - .2, 'budi', sc, 3, pose='tiuppeluit', bp=['bukuKiri'], expr='tegas')
+TP_ = 60.5   # tiupan pertama (tangan sampai di mulut ±1,9 dtk setelah pose mulai)
+E(58.9, 'budi', sc, 3, pose='tiuppeluit', bp=['bukuKiri'], expr='tegas')
 sfx('Peluit Pak Budi', 'E4_Suara_peluit', TP_ + .35 - 1.8, 1.0, durS=2.6, fadeOut=.3)
 for k, i in enumerate(PEMAIN): E(TP_ + .5 + .05*k, i, sc, 20, ry=hadap(POS[i], BD), rd=.35, expr='kaget')
 E(TP_ + .5, 'elsa', sc, 5, ry=PI - .25, rd=.4, expr='kaget'); E(TP_ + .5, 'umi', sc, 3, ry=PI - .25, rd=.4, expr='kaget')
@@ -345,13 +345,13 @@ E(TP_ + .5, 'elsa', sc, 5, ry=PI - .25, rd=.4, expr='kaget'); E(TP_ + .5, 'umi',
 MB = (-32.0, -22.45)
 E(58.9, 'malikhantu', sc, 19, pos=[MB[0], MB[1], .06], ry=PI, duduk=True, pose=None, expr='senyumkecil', ang={})
 # dari balik tiang, peluit masuk bingkai
-S(58.9, 61.6, sc, 'tetap', [[-28.3, 1.7, -31.3], [-29.4, 1.65, -27.4], 26])
-BENDA.append({'id': 'tiang_depan', 'bentuk': 'silinder', 'ukuran': [.12, 3.2, .12], 'pos': [-28.33, -30.53], 'ry': 0, 'warna': '#3a3f46', 't0': 58.9, 't1': 61.6})
-E(61.8, 'budi', sc, 4, pose=None, bp=['bukuKiri'], expr='tegas')
-L('budi', 'Pak_budi_1', 61.9, 'Pasal dua belas: dilarang bermain basket tanpa memakai sepatu olahraga! Rahmat, kamu pakai sandal!', 'tegas')
+S(58.9, 62.0, sc, 'tetap', [[-28.3, 1.7, -31.3], [-29.4, 1.65, -27.4], 26])
+BENDA.append({'id': 'tiang_depan', 'bentuk': 'silinder', 'ukuran': [.12, 3.2, .12], 'pos': [-28.33, -30.53], 'ry': 0, 'warna': '#3a3f46', 't0': 58.9, 't1': 62.0})
+E(62.1, 'budi', sc, 4, pose=None, bp=['bukuKiri'], expr='tegas')
+L('budi', 'Pak_budi_1', 62.2, 'Pasal dua belas: dilarang bermain basket tanpa memakai sepatu olahraga! Rahmat, kamu pakai sandal!', 'tegas')
 E(66.6, 'budi', sc, 5, pose='tunjuk', bp=['bukuKiri'], ry=hadap(BD, POS['rahmator']))
 E(69.2, 'budi', sc, 6, pose=None, bp=['bukuKiri'])
-S(61.6, 65.2, sc, 'depan', ['budi', 2.7, 0, .2, 34])   # medium: buku di tangan kiri terlihat
+S(62.0, 65.2, sc, 'depan', ['budi', 2.7, 0, .2, 34])   # medium: buku di tangan kiri terlihat
 # sisipan: sandal Rahmat
 S(65.2, 66.7, sc, 'tetap', [[POS['rahmator'][0] - .55, .32, POS['rahmator'][1] + .75], [POS['rahmator'][0], .12, POS['rahmator'][1]], 34])
 S(66.7, 69.6, sc, 'depan', ['budi', 2.3, 0, .2, 34])

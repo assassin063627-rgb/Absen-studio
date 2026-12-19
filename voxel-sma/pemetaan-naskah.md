@@ -758,3 +758,4 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 | Kakek-nenek duduk di sela kursi | TITIK.kursiMakan salah (meja diputar PI/2). Kursi sebenarnya (raycast): barat x32.75 / timur x34.15, z 142.75 & 143.65 | Doni (32.75,143.65) ry PI/2; Kakek (34.15,143.65) & Nenek (34.15,142.75) ry -PI/2; kamera kakek dari ujung meja (33.45,1.72,145.5) |
 | Warna terlalu kontras | Lampu gantung meja makan intensitas 2.6, ±1 m di atas kepala | 1.35 (kampung.js) |
 | Lukisan masuk jendela | posterBasket z -1.5 tumpang dengan jendela/gorden samping (z -3.7..-1.3) | z -0.72 |
+| Peluit telat (tangan sampai mulut 61,4, bunyi 60,0) | Pose naik ±1,9 dtk setelah mulai | Pose mulai 58,9 (saat tiba), bunyi digeser ke 59,05 (tiupan 60,85), shot sampai 62,0, dialog Budi 62,2 |
