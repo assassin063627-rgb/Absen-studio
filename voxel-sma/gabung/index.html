@@ -4086,7 +4086,7 @@ function rumahArief(){
   put(TT('lemari'), 6.4 + TW/2 + .33, -1.35, Math.PI/2, FL, .85);           // lemari baju di dinding kiri (x=6.4)
   put(TT('rakbuku'), 9.0, -4.6 + TW/2 + .15, 0, FL, .6);
   put(TT('kbaju'), 10.6, -.55, 0, FL, .45); put(TT('kipasberdiri'), 7.0, -3.0, 1.2, FL, .55);
-  bingkai(TXK.posterBasket, .55, .78, HW - TW/2 - .03, FL + 1.75, -1.6 + .1, -Math.PI/2, '#202020');
+  bingkai(TXK.posterBasket, .55, .78, HW - TW/2 - .03, FL + 1.75, -.72, -Math.PI/2, '#202020');      // di antara gorden jendela samping (z s.d. -1.3) dan dinding depan
   bingkai(TXK.jadwal, .6, .46, 8.2, FL + 1.75, -4.6 + TW/2 + .03, 0, '#e8e2d4');
   tempel(TT('jam'), 7.2, -4.6 + TW/2 + .02, 0, 2.55, .2);
   gorden(7.6, 10.6, FL + .9, FL + 2.3, -TW/2 - .06, new THREE.MeshStandardMaterial({map:TXK.gordenBiru, roughness:.9}), .55);
@@ -4102,7 +4102,7 @@ function rumahArief(){
   tempel(TT('kalender'), .1 + TW/2, -5.4, Math.PI/2, 1.6, .38); tempel(TT('jam'), 5.0, -9.0 + TW/2 + .02, 0, 2.5, .22);
   bingkai(TXK.fotoKeluarga, 1.0, .75, 10.2, FL + 1.75, -4.6 - TW/2 - .03, Math.PI, '#5a3a22');
   put(TT('galon'), 2.6, -8.65, 0, FL, .5);
-  lampuMalam(3.4, HT - .55, -6.8, '#ffe2b0', 2.6, 8); lampuMalam(9.4, HT - .35, -6.9, '#ffe9c4', 1.6, 7, {tanpaBohlam:true}); 
+  lampuMalam(3.4, HT - .55, -6.8, '#ffe2b0', 1.35, 8);   // diredam: dekat kepala, membuat wajah/rambut putih pucat lampuMalam(9.4, HT - .35, -6.9, '#ffe9c4', 1.6, 7, {tanpaBohlam:true}); 
   // lampu gantung di atas meja makan
   cy(MK.kabel, .006, .006, .5, 3.4, HT - .3, -6.8, 4); gm(new THREE.ConeGeometry(.22, .18, 16, 1, true), mat('#d9b24a', {r:.4, m:.4, ds:true}), 3.4, HT - .6, -6.8);
   TITIK.meja_makan = [3.4, -6.8]; TITIK.kursiMakan = [[3.4 - .75, -6.8], [3.4 + .75, -6.8], [3.4, -7.6], [3.4, -6.0]];

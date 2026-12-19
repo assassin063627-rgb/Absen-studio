@@ -747,3 +747,14 @@ Tab Tampilan (`panelTampilan`, ed_a3.js): tema, skala, huruf, aksen, kepadatan, 
 - Render worker 1 crash di t≈31,5: ekspresi EXK `heboh` (E4_Rendy_2) tidak ada di daftar ekspresi → `drawFace` membaca `bd[0]` dari undefined. Diganti `antusias`. Studio dan app dibangun ulang.
 - Pelajaran: sebelum render, cek semua nama ekspresi di EXK/expr terhadap daftar FX (417 nama + 7 dasar).
 - MP4: film/out/Absen-Eps4-Kapten-Tim-Kelas-Sepuluh.mp4, 1280x720, 152 dtk (3 dtk kredit + 149 dtk film).
+
+### 23as. Revisi Eps 4 (feedback user)
+| Keluhan | Penyebab | Perbaikan |
+|---|---|---|
+| Kresek sepanjang video | Langkah kaki sintetis (`langkah:'semua'`) untuk ±20 NPC yang terus berjalan = desir noise terus-menerus; ditambah desis jangkrik suara malam vol 2.2 | Opsi baru `otomatis.langkahNpc=false` (ed_a.js) + langkahVol .45; suara malam vol 1.5 + lowpass 5200 Hz. HF turun 3–6x di lapangan, ±40% di rumah |
+| Umi pegang botol saat bicara | `bp:['botol']` menempel di wrR, ikut gestur bicara | Botol jadi BENDA silinder (badan, label, tutup) di lantai depan kaki Elsa & Umi |
+| Buku Pak Budi menempel di dada | prop `buku` memang "Buku (di dada)" (pose baca 2 tangan) | Prop baru `bukuKiri` (build.py, di J.wrL, menjuntai di samping paha); shot bicara Budi jadi medium (2.7/2.3) |
+| Peluit tidak terlihat | Budi masih berjalan saat pose tiuppeluit dimulai (jalan v1.55 tiba 59.8) | v 2.0, tiba ±58.9 sebelum pose 59.5 |
+| Kakek-nenek duduk di sela kursi | TITIK.kursiMakan salah (meja diputar PI/2). Kursi sebenarnya (raycast): barat x32.75 / timur x34.15, z 142.75 & 143.65 | Doni (32.75,143.65) ry PI/2; Kakek (34.15,143.65) & Nenek (34.15,142.75) ry -PI/2; kamera kakek dari ujung meja (33.45,1.72,145.5) |
+| Warna terlalu kontras | Lampu gantung meja makan intensitas 2.6, ±1 m di atas kepala | 1.35 (kampung.js) |
+| Lukisan masuk jendela | posterBasket z -1.5 tumpang dengan jendela/gorden samping (z -3.7..-1.3) | z -0.72 |

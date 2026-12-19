@@ -107,7 +107,12 @@ for i in PEMAIN:
     E(t0, i, sc, 0, pos=list(POS[i]), ry=hadap(POS[i], CEN), pose=None, expr='netral')
 E(t0, 'dhimasor', sc, 0, pose='dribel', ry=hadap(POS['dhimasor'], POS['ariefor']), expr='sombong')
 for i in ('elsa', 'umi'):
-    E(t0, i, sc, 0, pos=[POS[i][0], POS[i][1], .06], ry=PI, duduk=True, pose=None, expr='netral', bp=['botol'])
+    E(t0, i, sc, 0, pos=[POS[i][0], POS[i][1], .06], ry=PI, duduk=True, pose=None, expr='netral')
+# botol minum berdiri di lantai depan kaki (tangan bebas saat bicara)
+for k, (bx, bz) in enumerate([(-26.8, -22.95), (-25.2, -22.95)]):
+    BENDA.append({'id': 'botol_%d' % k, 'bentuk': 'silinder', 'ukuran': [.085, .2, .085], 'pos': [bx, bz], 'yc': .1, 'ry': 0, 'warna': '#9fd8f0', 't0': T_HOOK, 't1': T_LAP})
+    BENDA.append({'id': 'tutup_%d' % k, 'bentuk': 'silinder', 'ukuran': [.06, .045, .06], 'pos': [bx, bz], 'yc': .222, 'ry': 0, 'warna': '#2f6db0', 't0': T_HOOK, 't1': T_LAP})
+    BENDA.append({'id': 'label_%d' % k, 'bentuk': 'silinder', 'ukuran': [.09, .06, .09], 'pos': [bx, bz], 'yc': .09, 'ry': 0, 'warna': '#3a9a6a', 't0': T_HOOK, 't1': T_LAP})
 E(t0, 'malikhantu', sc, 0, pos=list(POS['malikhantu']), ry=hadap(POS['malikhantu'], CEN), pose=None, expr='senyumkecil')
 E(t0, 'budi', sc, 0, pos=list(POS['budi']), ry=PI/2, pose=None, expr='netral', sembunyi=True)
 HJ.append([t0, T_LAP])   # Malik samar sepanjang adegan
@@ -329,10 +334,10 @@ S(56.5, 58.9, sc, 'tetap', [[-26.0, 1.2, -24.5], [-25.8, 1.05, -22.45], 38, [-25
 
 # ---- Pak Budi lewat: peluit + buku peraturan ----
 BD = (-29.4, -27.4)
-E(54.5, 'budi', sc, 1, pos=list(POS['budi']), ry=PI/2, pose=None, expr='serius', sembunyi=False, bp=['buku'])
-E(54.6, 'budi', sc, 2, jalanSpec={'pts': [list(POS['budi']), [-33.0, -25.6], list(BD)], 'v': 1.55, 'ryAkhir': hadap(BD, POS['rahmator']), 'gaya': 'jalan'})
+E(54.5, 'budi', sc, 1, pos=list(POS['budi']), ry=PI/2, pose=None, expr='serius', sembunyi=False, bp=['bukuKiri'])
+E(54.6, 'budi', sc, 2, jalanSpec={'pts': [list(POS['budi']), [-33.0, -25.6], list(BD)], 'v': 2.0, 'ryAkhir': hadap(BD, POS['rahmator']), 'gaya': 'jalan'})
 TP_ = 59.7
-E(TP_ - .2, 'budi', sc, 3, pose='tiuppeluit', bp=['buku'], expr='tegas')
+E(TP_ - .2, 'budi', sc, 3, pose='tiuppeluit', bp=['bukuKiri'], expr='tegas')
 sfx('Peluit Pak Budi', 'E4_Suara_peluit', TP_ + .35 - 1.8, 1.0, durS=2.6, fadeOut=.3)
 for k, i in enumerate(PEMAIN): E(TP_ + .5 + .05*k, i, sc, 20, ry=hadap(POS[i], BD), rd=.35, expr='kaget')
 E(TP_ + .5, 'elsa', sc, 5, ry=PI - .25, rd=.4, expr='kaget'); E(TP_ + .5, 'umi', sc, 3, ry=PI - .25, rd=.4, expr='kaget')
@@ -342,21 +347,21 @@ E(58.9, 'malikhantu', sc, 19, pos=[MB[0], MB[1], .06], ry=PI, duduk=True, pose=N
 # dari balik tiang, peluit masuk bingkai
 S(58.9, 61.6, sc, 'tetap', [[-28.3, 1.7, -31.3], [-29.4, 1.65, -27.4], 26])
 BENDA.append({'id': 'tiang_depan', 'bentuk': 'silinder', 'ukuran': [.12, 3.2, .12], 'pos': [-28.33, -30.53], 'ry': 0, 'warna': '#3a3f46', 't0': 58.9, 't1': 61.6})
-E(61.8, 'budi', sc, 4, pose=None, bp=['buku'], expr='tegas')
+E(61.8, 'budi', sc, 4, pose=None, bp=['bukuKiri'], expr='tegas')
 L('budi', 'Pak_budi_1', 61.9, 'Pasal dua belas: dilarang bermain basket tanpa memakai sepatu olahraga! Rahmat, kamu pakai sandal!', 'tegas')
-E(66.6, 'budi', sc, 5, pose='tunjuk', bp=['buku'], ry=hadap(BD, POS['rahmator']))
-E(69.2, 'budi', sc, 6, pose=None, bp=['buku'])
-S(61.6, 65.2, sc, 'depan', ['budi', 1.4, 0, .2, 34])
+E(66.6, 'budi', sc, 5, pose='tunjuk', bp=['bukuKiri'], ry=hadap(BD, POS['rahmator']))
+E(69.2, 'budi', sc, 6, pose=None, bp=['bukuKiri'])
+S(61.6, 65.2, sc, 'depan', ['budi', 2.7, 0, .2, 34])   # medium: buku di tangan kiri terlihat
 # sisipan: sandal Rahmat
 S(65.2, 66.7, sc, 'tetap', [[POS['rahmator'][0] - .55, .32, POS['rahmator'][1] + .75], [POS['rahmator'][0], .12, POS['rahmator'][1]], 34])
-S(66.7, 69.6, sc, 'depan', ['budi', 1.4, 0, .2, 34])
+S(66.7, 69.6, sc, 'depan', ['budi', 2.3, 0, .2, 34])
 E(65.0, 'rahmator', sc, 21, expr='kaget', kp=[0, .45]); E(66.9, 'rahmator', sc, 22, kp=[0, 0])
 L('rahmator', 'Rahmat_4', 69.8, 'Saya baru kena nimpuk, Pak!', 'protes')
 E(69.7, 'rahmator', sc, 23, expr='protes')
 S(69.6, 72.1, sc, 'depan', ['rahmator', 1.3, 0, .2, 34])
 L('budi', 'Pak_budi_2', 72.2, 'Tetap sandal, tetap melanggar!', 'tegas')
-E(72.2, 'budi', sc, 7, pose='tunjuk', bp=['buku'])
-E(74.6, 'budi', sc, 8, pose=None, bp=['buku'])
+E(72.2, 'budi', sc, 7, pose='tunjuk', bp=['bukuKiri'])
+E(74.6, 'budi', sc, 8, pose=None, bp=['bukuKiri'])
 S(72.1, 75.0, sc, 'depan', ['budi', 1.2, 0, -.2, 32])
 
 # ---- semua tertawa; Malik di pinggir tersenyum sedih; cahaya keemasan ----
@@ -380,16 +385,17 @@ bola_selesai()
 # kasur x 40.1-41.8 z 145.5-147.5 (kepala di z 145.5, kasur tinggi .88), meja belajar x 38.4-40.0 z 148.9-149.6 (tinggi 1.09),
 # kursi (39.25, 148.6), lemari x 36.4-37.1 z 147.9-149.5, kipas (37.0, 147.0), lampu langit-langit (39.2, 3.05, 147.7)
 sc = 'rumah'; t0 = T_LAP
-sfx('Suasana malam', 'E4_Suara_malam', t0, 2.2, durS=T_END - t0, fadeIn=1.2, fadeOut=2.0, loop=True)
+sfx('Suasana malam', 'E4_Suara_malam', t0, 1.5, durS=T_END - t0, fadeIn=1.2, fadeOut=2.0, loop=True)
+TRACKS[-1].update({'filter': 'lowpass', 'frek': 5200})   # redam desis jangkrik yang terdengar seperti kresek
 # langit & bulan, lalu turun ke rumah Arief (tilt)
 S(t0, T_LANGIT, sc, 'tetap', [[35.6, 1.7, 163.8], [38.56, 16.68, 137.86], 52, [35.6, 1.75, 163.8], [36.0, 2.3, 148.0]])
 KAMAR_PINTU = (37.4, 145.2)
 AR0 = (39.4, 147.3); AR = (38.75, 148.4)     # Arief: masuk kamar -> berdiri di depan meja (kiri kursi)
 E(t0, 'arief', sc, 0, pos=list(AR0), ry=hadap(AR0, AR), pose=None, expr='lelah', tas=True)
 E(t0, 'melda', sc, 0, pos=[37.4, 144.75], ry=0, pose=None, expr='keibuan', sembunyi=True)
-E(t0, 'doni', sc, 0, pos=[32.65, 143.2], ry=PI/2, duduk=True, pose=None, expr='netral')
-E(t0, 'kakek', sc, 0, pos=[34.15, 143.2], ry=-PI/2, duduk=True, pose=None, expr='netral')
-E(t0, 'nenek', sc, 0, pos=[33.4, 142.35], ry=0, duduk=True, pose=None, expr='tersenyum')
+E(t0, 'doni', sc, 0, pos=[32.75, 143.65], ry=PI/2, duduk=True, pose=None, expr='netral')
+E(t0, 'kakek', sc, 0, pos=[34.15, 143.65], ry=-PI/2, duduk=True, pose=None, expr='netral')
+E(t0, 'nenek', sc, 0, pos=[34.15, 142.75], ry=-PI/2, duduk=True, pose=None, expr='tersenyum')
 MK = (41.55, 148.85)    # Malik: sudut kamar dekat jendela
 E(t0, 'malikhantu', sc, 0, pos=list(MK), ry=hadap(MK, AR), pose=None, expr='netral')
 T0K = T_LANGIT
@@ -411,12 +417,12 @@ E(97.4, 'doni', sc, 1, expr='bercanda', ry=PI/2 + .5, rd=.5)
 E(97.4, 'kakek', sc, 1, ry=-PI/2 - .3, rd=.5, expr='tersenyum')
 S(97.3, 101.9, sc, 'tetap', [[35.9, 1.85, 144.3], [33.4, 1.05, 142.9], 52])
 L('kakek', 'Kakek_1', 102.1, 'Biarkan dia mandi dulu, Nak Doni. Tapi sayur asemnya nggak bisa nunggu lama.', 'bercanda')
-E(102.0, 'kakek', sc, 2, ry=-PI/2 + .45, rd=.5, expr='bercanda')
+E(102.0, 'kakek', sc, 2, ry=-PI/2 + .6, rd=.5, expr='bercanda')
 E(102.0, 'doni', sc, 2, ry=PI/2 - .25, rd=.5, expr='tertawa')
-S(101.9, 107.4, sc, 'tetap', [[32.95, 1.75, 144.75], [34.15, 1.4, 143.2], 34])
+S(101.9, 107.4, sc, 'tetap', [[33.45, 1.72, 145.5], [34.15, 1.38, 143.65], 32])   # dari ujung meja: tangan Doni tidak masuk bingkai
 L('nenek', 'Nenek_1', 107.6, 'Rief, makan yang banyak ya, Nak. Kamu kelihatan capek.', 'keibuan')
-E(107.5, 'nenek', sc, 1, expr='keibuan', ry=.35, rd=.5)
-S(107.4, 112.4, sc, 'tetap', [[33.15, 2.0, 144.05], [33.4, 1.3, 142.35], 42])
+E(107.5, 'nenek', sc, 1, expr='keibuan', ry=-PI/2 - .3, rd=.5)
+S(107.4, 112.4, sc, 'tetap', [[32.45, 1.65, 142.2], [34.15, 1.32, 142.75], 38])
 L('arief', 'Arief_4', 112.6, 'Iya, Bu. Sebentar.', 'santai')
 S(112.4, 115.0, sc, 'depan', ['arief', 1.3, 0, -.2, 34])
 E(114.9, 'melda', sc, 3, jalanSpec={'pts': [[37.4, 144.75], [37.3, 143.6], [35.8, 143.4]], 'v': 1.0, 'ryAkhir': -PI/2, 'gaya': 'jalan'})

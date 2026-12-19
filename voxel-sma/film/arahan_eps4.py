@@ -46,5 +46,7 @@ EXK = {'E4_Dhimas_1': [[0, 'jahil'], ['Gue', 'sombong']], 'E4_Dhimas_2': [[0, 'h
 for L_ in P['LINES']:
     if L_.get('suara') in EXK: L_['exk'] = EXK[L_['suara']]
 P.setdefault('otomatis', {})['langkah'] = 'semua'   # langkah kaki semua tokoh yang berjalan
+P['otomatis']['langkahNpc'] = False   # langkah NPC latar dimatikan: puluhan langkah sintetis terdengar kresek
+P['otomatis']['langkahVol'] = .45
 json.dump(P, open(os.path.join(d, 'proyek-eps4.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('ok', P['TOTAL'], len(EV), len(LINES), len(SH))
